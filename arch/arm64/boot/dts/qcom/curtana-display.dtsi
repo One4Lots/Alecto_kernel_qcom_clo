@@ -1,0 +1,205 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Display pipeline for curtana: MDSS wrapper, DPU (mdp), DSI host,
+ * 10nm DSI PHY and the FT8756 panel.
+ *
+ * Node shapes follow sc7180.dtsi (the in-tree mainline template);
+ * register addresses and clock rates are the atoll downstream values.
+ * RPMHPD power-domains, interconnects and the apps SMMU stream are
+ * omitted, consistent with the rest of the curtana DT (deferred).
+ */
+
+#include <dt-bindings/clock/qcom,dispcc-curtana.h>
+#include <dt-bindings/clock/qcom,gcc-curtana.h>
+#include <dt-bindings/clock/qcom,rpmh.h>
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+/* dispcc needs the CXO input for its "bi_tcxo" parent clock */
+&clock_dispcc {
+	clocks = <&clock_rpmh RPMH_CXO_CLK>;
+	clock-names = "cxo";
+};
+
+&soc {
+	mdss: mdss@ae00000 {
+		compatible = "qcom,curtana-mdss";
+		reg = <0 0x0ae00000 0 0x1000>;
+		reg-names = "mdss";
+
+		clocks = <&clock_gcc GCC_DISP_AHB_CLK>,
+			 <&clock_dispcc DISP_CC_MDSS_AHB_CLK>,
+			 <&clock_dispcc DISP_CC_MDSS_MDP_CLK>;
+		clock-names = "iface", "ahb", "core";
+
+		assigned-clocks = <&clock_dispcc DISP_CC_MDSS_MDP_CLK>;
+		assigned-clock-rates = <300000000>;
+
+		interrupts = <GIC_SPI 83 IRQ_TYPE_LEVEL_HIGH>;
+		interrupt-controller;
+		#interrupt-cells = <1>;
+
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges = <0x00000000 0x00000000 0x00000000 0xffffffff 0xffffffff>;
+
+		mdp: mdp@ae01000 {
+			compatible = "qcom,curtana-dpu";
+			reg = <0 0x0ae01000 0 0x8f000>,
+			      <0 0x0aeb0000 0 0x2008>,
+			      <0 0x0aeac000 0 0x214>;
+			reg-names = "mdp", "vbif", "regdma";
+
+			clocks = <&clock_gcc GCC_DISP_HF_AXI_CLK>,
+				 <&clock_dispcc DISP_CC_MDSS_AHB_CLK>,
+				 <&clock_dispcc DISP_CC_MDSS_ROT_CLK>,
+				 <&clock_dispcc DISP_CC_MDSS_MDP_LUT_CLK>,
+				 <&clock_dispcc DISP_CC_MDSS_MDP_CLK>,
+				 <&clock_dispcc DISP_CC_MDSS_VSYNC_CLK>;
+			clock-names = "bus", "iface", "rot", "lut", "core",
+				      "vsync";
+
+			assigned-clocks =
+				<&clock_dispcc DISP_CC_MDSS_MDP_CLK>,
+				<&clock_dispcc DISP_CC_MDSS_VSYNC_CLK>,
+				<&clock_dispcc DISP_CC_MDSS_ROT_CLK>,
+				<&clock_dispcc DISP_CC_MDSS_MDP_LUT_CLK>;
+			assigned-clock-rates = <300000000>, <19200000>,
+					       <200000000>, <200000000>;
+
+			operating-points-v2 = <&mdp_opp_table>;
+
+			interrupt-parent = <&mdss>;
+			interrupts = <0>;
+
+			ports {
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				port@0 {
+					reg = <0>;
+					dpu_intf1_out: endpoint {
+						remote-endpoint = <&dsi0_in>;
+					};
+				};
+			};
+
+			mdp_opp_table: mdp-opp-table {
+				compatible = "operating-points-v2";
+
+				opp-200000000 {
+					opp-hz = /bits/ 64 <200000000>;
+				};
+
+				opp-300000000 {
+					opp-hz = /bits/ 64 <300000000>;
+				};
+
+				opp-345000000 {
+					opp-hz = /bits/ 64 <345000000>;
+				};
+
+				opp-460000000 {
+					opp-hz = /bits/ 64 <460000000>;
+				};
+			};
+		};
+
+		dsi0: dsi@ae94000 {
+			compatible = "qcom,mdss-dsi-ctrl";
+			reg = <0 0x0ae94000 0 0x400>;
+			reg-names = "dsi_ctrl";
+
+			interrupt-parent = <&mdss>;
+			interrupts = <4>;
+
+			clocks = <&clock_dispcc DISP_CC_MDSS_BYTE0_CLK>,
+				 <&clock_dispcc DISP_CC_MDSS_BYTE0_INTF_CLK>,
+				 <&clock_dispcc DISP_CC_MDSS_PCLK0_CLK>,
+				 <&clock_dispcc DISP_CC_MDSS_ESC0_CLK>,
+				 <&clock_dispcc DISP_CC_MDSS_AHB_CLK>,
+				 <&clock_gcc GCC_DISP_HF_AXI_CLK>;
+			clock-names = "byte", "byte_intf", "pixel", "core",
+				      "iface", "bus";
+
+			operating-points-v2 = <&dsi_opp_table>;
+
+			vdda-supply = <&pm6150l_l3>;
+
+			phys = <&dsi_phy0>;
+			phy-names = "dsi";
+
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			ports {
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				port@0 {
+					reg = <0>;
+					dsi0_in: endpoint {
+						remote-endpoint = <&dpu_intf1_out>;
+					};
+				};
+
+				port@1 {
+					reg = <1>;
+					dsi0_out: endpoint {
+						remote-endpoint = <&panel_in>;
+					};
+				};
+			};
+
+			dsi_opp_table: dsi-opp-table {
+				compatible = "operating-points-v2";
+
+				opp-187500000 {
+					opp-hz = /bits/ 64 <187500000>;
+				};
+
+				opp-300000000 {
+					opp-hz = /bits/ 64 <300000000>;
+				};
+
+				opp-358000000 {
+					opp-hz = /bits/ 64 <358000000>;
+				};
+			};
+
+			panel: panel@0 {
+				compatible = "focaltech,ft8756-huaxing";
+				reg = <0>;
+
+				backlight = <&pm6150l_wled>;
+				reset-gpios = <&pm6150l_gpio 3 GPIO_ACTIVE_HIGH>;
+				vddio-supply = <&pm6150_l18>;
+				lab-supply = <&pm6150l_lab>;
+				ibb-supply = <&pm6150l_ibb>;
+
+				port {
+					panel_in: endpoint {
+						remote-endpoint = <&dsi0_out>;
+					};
+				};
+			};
+		};
+
+		dsi_phy0: dsi-phy@ae94400 {
+			compatible = "qcom,dsi-phy-10nm";
+			reg = <0 0x0ae94400 0 0x200>,
+			      <0 0x0ae94600 0 0x280>,
+			      <0 0x0ae94a00 0 0x1e0>;
+			reg-names = "dsi_phy", "dsi_phy_lane", "dsi_pll";
+
+			#clock-cells = <1>;
+			#phy-cells = <0>;
+
+			clocks = <&clock_dispcc DISP_CC_MDSS_AHB_CLK>,
+				 <&clock_rpmh RPMH_CXO_CLK>;
+			clock-names = "iface", "ref";
+
+			vdds-supply = <&S3A_LEVEL>;
+		};
+	};
+};
