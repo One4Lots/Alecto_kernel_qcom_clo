@@ -18,7 +18,7 @@
 &soc {
 	usb_1_hsphy: phy@88e3000 {
 		compatible = "qcom,curtana-qusb2-phy", "qcom,qusb2-v2-phy";
-		reg = <0 0x088e3000 0 0x400>;
+		reg = <0x088e3000 0x400>;
 		#phy-cells = <0>;
 
 		clocks = <&clock_gcc GCC_USB_PHY_CFG_AHB2PHY_CLK>,
@@ -34,8 +34,8 @@
 
 	usb_1_qmpphy: phy-wrapper@88e9000 {
 		compatible = "qcom,sc7180-qmp-usb3-phy";
-		reg = <0 0x088e9000 0 0x18c>,
-		      <0 0x088e8000 0 0x38>;
+		reg = <0x088e9000 0x18c>,
+		      <0x088e8000 0x38>;
 		reg-names = "reg-base", "dp_com";
 		#clock-cells = <1>;
 		#address-cells = <2>;
@@ -68,7 +68,7 @@
 
 	usb_1: usb@a6f8800 {
 		compatible = "qcom,dwc3";
-		reg = <0 0x0a6f8800 0 0x400>;
+		reg = <0x0a6f8800 0x400>;
 		#address-cells = <2>;
 		#size-cells = <2>;
 		ranges = <0x00000000 0x00000000 0x00000000 0xffffffff 0xffffffff>;

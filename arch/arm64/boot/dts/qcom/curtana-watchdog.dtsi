@@ -22,7 +22,7 @@
 
 	watchdog: watchdog@17c10000 {
 		compatible = "qcom,curtana-wdt", "qcom,kpss-wdt";
-		reg = <0 0x17c10000 0 0x1000>;
+		reg = <0x17c10000 0x1000>;
 		clocks = <&sleep_clk>;
 	};
 

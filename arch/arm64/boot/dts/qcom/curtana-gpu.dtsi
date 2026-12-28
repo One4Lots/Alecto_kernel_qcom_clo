@@ -32,8 +32,8 @@
 		label = "kgsl-3d0";
 		compatible = "qcom,kgsl-3d0", "qcom,kgsl-3d";
 		status = "ok";
-		reg = <0 0x05000000 0 0x40000>, <0 0x05061000 0 0x800>,
-		      <0 0x0509e000 0 0x1000>, <0 0x00780000 0 0x6300>;
+		reg = <0x05000000 0x40000>, <0x05061000 0x800>,
+		      <0x0509e000 0x1000>, <0x00780000 0x6300>;
 		reg-names = "kgsl_3d0_reg_memory", "cx_dbgc", "cx_misc",
 			    "qfprom_memory";
 		interrupts = <GIC_SPI 300 IRQ_TYPE_LEVEL_HIGH>;
@@ -110,6 +110,8 @@
 			#size-cells = <0>;
 
 			qcom,gpu-pwrlevels-0 {
+				#address-cells = <1>;
+				#size-cells = <0>;
 				qcom,speed-bin = <0>;
 				qcom,initial-pwrlevel = <6>;
 				qcom,ca-target-pwrlevel = <5>;
@@ -179,6 +181,8 @@
 			};
 
 			qcom,gpu-pwrlevels-1 {
+				#address-cells = <1>;
+				#size-cells = <0>;
 				qcom,speed-bin = <174>;
 				qcom,initial-pwrlevel = <6>;
 				qcom,ca-target-pwrlevel = <5>;
@@ -248,6 +252,8 @@
 			};
 
 			qcom,gpu-pwrlevels-2 {
+				#address-cells = <1>;
+				#size-cells = <0>;
 				qcom,speed-bin = <169>;
 				qcom,initial-pwrlevel = <5>;
 				qcom,ca-target-pwrlevel = <4>;
@@ -309,6 +315,8 @@
 			};
 
 			qcom,gpu-pwrlevels-3 {
+				#address-cells = <1>;
+				#size-cells = <0>;
 				qcom,speed-bin = <130>;
 				qcom,initial-pwrlevel = <4>;
 				qcom,ca-target-pwrlevel = <3>;
@@ -362,6 +370,8 @@
 			};
 
 			qcom,gpu-pwrlevels-4 {
+				#address-cells = <1>;
+				#size-cells = <0>;
 				qcom,speed-bin = <107>;
 				qcom,initial-pwrlevel = <3>;
 				qcom,ca-target-pwrlevel = <2>;
@@ -407,6 +417,8 @@
 			};
 
 			qcom,gpu-pwrlevels-5 {
+				#address-cells = <1>;
+				#size-cells = <0>;
 				qcom,speed-bin = <159>;
 				qcom,initial-pwrlevel = <5>;
 				qcom,ca-target-pwrlevel = <4>;
@@ -476,7 +488,7 @@
 	kgsl_smmu: arm,smmu-kgsl@5040000 {
 		status = "ok";
 		compatible = "qcom,smmu-v2";
-		reg = <0 0x05040000 0 0x10000>;
+		reg = <0x05040000 0x10000>;
 		#iommu-cells = <1>;
 		qcom,use-3-lvl-tables;
 		qcom,disable-atos;
@@ -514,7 +526,7 @@
 	kgsl_msm_iommu: qcom,kgsl-iommu@5040000 {
 		compatible = "qcom,kgsl-smmu-v2";
 
-		reg = <0 0x05040000 0 0x10000>;
+		reg = <0x05040000 0x10000>;
 		qcom,protect = <0x40000 0x10000>;
 		qcom,micro-mmu-control = <0x6000>;
 
@@ -545,9 +557,9 @@
 		label = "kgsl-gmu";
 		compatible = "qcom,gpu-gmu";
 
-		reg = <0 0x0506a000 0 0x31000>,
-		      <0 0x0b290000 0 0x10000>,
-		      <0 0x0b490000 0 0x10000>;
+		reg = <0x0506a000 0x31000>,
+		      <0x0b290000 0x10000>,
+		      <0x0b490000 0x10000>;
 		reg-names = "kgsl_gmu_reg", "kgsl_gmu_pdc_cfg",
 			    "kgsl_gmu_pdc_seq";
 
