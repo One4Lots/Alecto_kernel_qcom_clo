@@ -1,5 +1,17 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
+# In-tree builds do not pass CAMERA_KERNEL_ROOT/KERNEL_ROOT (only the
+# Android external-module build in Makefile/Android.mk does). Default
+# to srctree locations so the config includes below resolve; external
+# builds that pass these variables are unaffected.
+ifeq ($(CAMERA_KERNEL_ROOT),)
+CAMERA_KERNEL_ROOT := $(srctree)/techpack/camera
+endif
+
+ifeq ($(KERNEL_ROOT),)
+KERNEL_ROOT := $(srctree)
+endif
+
 ifeq ($(CONFIG_QCOM_CAMERA_DEBUG), y)
 $(info "CAMERA_KERNEL_ROOT is: $(CAMERA_KERNEL_ROOT)")
 $(info "KERNEL_ROOT is: $(KERNEL_ROOT)")
@@ -36,6 +48,10 @@ endif
 
 ifeq ($(CONFIG_ARCH_SHIMA), y)
 include $(CAMERA_KERNEL_ROOT)/config/shima.mk
+endif
+
+ifeq ($(CONFIG_ARCH_QCOM_CURTANA), y)
+include $(CAMERA_KERNEL_ROOT)/config/atoll.mk
 endif
 
 # List of all camera-kernel headers
@@ -256,5 +272,5 @@ camera-$(CONFIG_SPECTRA_TFE) += \
 
 camera-y += drivers/camera_main.o
 
-obj-m += camera.o
+obj-y += camera.o
 BOARD_VENDOR_KERNEL_MODULES += $(KERNEL_MODULES_OUT)/camera.ko

@@ -8,10 +8,34 @@
 
 #include "cam_soc_util.h"
 
+#ifndef CONFIG_QCOM_CX_IPEAK
+/* No cx_ipeak voting driver in-tree and no DT node on curtana;
+ * register stub leaves cam_cx_ipeak_enable false, so the vote
+ * calls (already runtime-flag gated) stay inert.
+ */
+static inline int cam_cx_ipeak_register_cx_ipeak(
+	struct cam_hw_soc_info *soc_info)
+{
+	return 0;
+}
+
+static inline int cam_cx_ipeak_update_vote_cx_ipeak(
+	struct cam_hw_soc_info *soc_info, int32_t apply_level)
+{
+	return 0;
+}
+
+static inline int cam_cx_ipeak_unvote_cx_ipeak(
+	struct cam_hw_soc_info *soc_info)
+{
+	return 0;
+}
+#else
 int cam_cx_ipeak_register_cx_ipeak(struct cam_hw_soc_info *soc_info);
 
 int cam_cx_ipeak_update_vote_cx_ipeak(struct cam_hw_soc_info *soc_info,
 	int32_t apply_level);
 int cam_cx_ipeak_unvote_cx_ipeak(struct cam_hw_soc_info *soc_info);
+#endif
 
 #endif /* _CAM_CX_IPEAK_H_ */

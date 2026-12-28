@@ -1056,7 +1056,7 @@ static int cam_lrme_mgr_create_debugfs_entry(void)
 			rc = PTR_ERR(dbgfileptr);
 	}
 
-err:
+end:
 	return rc;
 }
 

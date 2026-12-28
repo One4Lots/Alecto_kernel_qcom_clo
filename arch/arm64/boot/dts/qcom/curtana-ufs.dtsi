@@ -17,7 +17,7 @@
 &soc {
 	ufsphy_mem: ufs-phy@1d87000 {
 		compatible = "qcom,ufs-phy-qmp-v3";
-		reg = <0 0x01d87000 0 0xddc>;
+		reg = <0x01d87000 0xddc>;
 		reg-names = "phy_mem";
 		#phy-cells = <0>;
 
@@ -38,7 +38,7 @@
 
 	ufshc_mem: ufshc@1d84000 {
 		compatible = "qcom,curtana-ufshc", "qcom,ufshc";
-		reg = <0 0x01d84000 0 0x3000>, <0 0x01d90000 0 0x8000>;
+		reg = <0x01d84000 0x3000>, <0x01d90000 0x8000>;
 		reg-names = "ufs_mem", "ufs_ice";
 		interrupts = <GIC_SPI 265 IRQ_TYPE_LEVEL_HIGH>;
 		phys = <&ufsphy_mem>;
