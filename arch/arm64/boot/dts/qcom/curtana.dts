@@ -21,6 +21,7 @@
 #include "curtana-gpu.dtsi"
 #include "curtana-camera.dtsi"
 #include "curtana-camera-sensors.dtsi"
+#include "curtana-venus.dtsi"
 
 / {
 	model = "Xiaomi Redmi Note 9 Pro India (curtana)";

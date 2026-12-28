@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Venus video encode/decode (video-codec@aa00000), from the
+ * downstream atoll-vidc.dtsi MMIO block and the pil-tz-generic
+ * PAS stub in atoll.dtsi.
+ *
+ * The downstream form is a peripheral-loader stub plus a
+ * separate msm-vidc node; the in-tree venus driver
+ * (drivers/media/platform/qcom/venus) expects the sc7180
+ * form, which matches atoll hardware 1:1 (same MMIO window,
+ * IRQ 174, single vcodec, same allowed clock rates):
+ * - GDSC supplies become videocc power-domains
+ *   ("venus"/"vcodec0"); the "cx" OPP domain and
+ *   operating-points-v2 are omitted until rpmhpd lands --
+ *   the driver then skips OPP attachment and drives the
+ *   core clock from its built-in freq table
+ * - no interconnects: there is no atoll ICC provider in
+ *   this tree yet; the driver tolerates absent paths
+ *   (icc_set_bw(NULL) is a no-op)
+ * - firmware is requested as qcom/venus-5.4/venus.mdt and
+ *   loaded into pil_video_mem by the driver itself
+ */
+
+#include <dt-bindings/clock/qcom,videocc-curtana.h>
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+&soc {
+	venus: video-codec@aa00000 {
+		compatible = "qcom,sc7180-venus";
+		reg = <0xaa00000 0x200000>;
+		interrupts = <GIC_SPI 174 IRQ_TYPE_LEVEL_HIGH>;
+
+		power-domains = <&clock_videocc VENUS_GDSC>,
+				<&clock_videocc VCODEC0_GDSC>;
+		power-domain-names = "venus", "vcodec0";
+
+		clocks = <&clock_videocc VIDEO_CC_VENUS_CTL_CORE_CLK>,
+			 <&clock_videocc VIDEO_CC_VENUS_AHB_CLK>,
+			 <&clock_videocc VIDEO_CC_VENUS_CTL_AXI_CLK>,
+			 <&clock_videocc VIDEO_CC_VCODEC0_CORE_CLK>,
+			 <&clock_videocc VIDEO_CC_VCODEC0_AXI_CLK>;
+		clock-names = "core", "iface", "bus",
+			      "vcodec0_core", "vcodec0_bus";
+
+		iommus = <&apps_smmu 0x0c00 0x60>;
+		memory-region = <&pil_video_mem>;
+
+		video-decoder {
+			compatible = "venus-decoder";
+		};
+
+		video-encoder {
+			compatible = "venus-encoder";
+		};
+	};
+};

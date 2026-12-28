@@ -859,6 +859,7 @@
 		vdd_cx-supply = <&VDD_CX_LEVEL>;
 		#clock-cells = <1>;
 		#reset-cells = <1>;
+		#power-domain-cells = <1>;
 	};
 
 	clock_debug: qcom,cc-debug {

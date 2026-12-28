@@ -18,4 +18,8 @@
 #define VIDEO_CC_VENUS_CTL_CORE_CLK				6
 #define VIDEO_CC_XO_CLK						7
 
+/* VIDEO_CC GDSCs */
+#define VENUS_GDSC						0
+#define VCODEC0_GDSC						1
+
 #endif /* _DT_BINDINGS_CLK_QCOM_VIDEO_CC_CURTANA_H */
