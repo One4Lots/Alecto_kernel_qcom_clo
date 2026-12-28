@@ -185,12 +185,26 @@ done:
 
 	pwr->icc_path = of_icc_get(&pdev->dev, "gpu_icc_path");
 	if (IS_ERR(pwr->icc_path) && !gmu_core_scales_bandwidth(device)) {
-		WARN(1, "The CPU has no way to set the GPU bus levels\n");
+		/*
+		 * Platforms without an interconnect provider for the GPU
+		 * (atoll has no ICC driver in this tree) cannot vote for
+		 * GPU bandwidth from the CPU; the GMU still receives its
+		 * DCVS bus levels. Tolerate a missing path (-ENODEV) and
+		 * continue without CPU-side voting instead of failing
+		 * probe. Deferred provider probing still propagates.
+		 */
+		if (PTR_ERR(pwr->icc_path) != -ENODEV) {
+			kfree(pwr->ddr_table);
+			pwr->ddr_table = NULL;
+			return PTR_ERR(pwr->icc_path);
+		}
 
-		kfree(pwr->ddr_table);
-		pwr->ddr_table = NULL;
-		return PTR_ERR(pwr->icc_path);
+		dev_warn(&pdev->dev, "no ICC path for GPU; bandwidth voting unavailable\n");
+		pwr->icc_path = NULL;
 	}
+
+	if (IS_ERR(pwr->icc_path))
+		pwr->icc_path = NULL;
 
 	return 0;
 }

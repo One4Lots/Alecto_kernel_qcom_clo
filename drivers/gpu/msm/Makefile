@@ -34,15 +34,6 @@ endif
 
 msm_kgsl-y += \
 	adreno.o \
-	adreno_a3xx.o \
-	adreno_a3xx_perfcounter.o \
-	adreno_a3xx_ringbuffer.o \
-	adreno_a3xx_snapshot.o \
-	adreno_a5xx.o \
-	adreno_a5xx_perfcounter.o \
-	adreno_a5xx_preempt.o \
-	adreno_a5xx_ringbuffer.o \
-	adreno_a5xx_snapshot.o \
 	adreno_a6xx.o \
 	adreno_a6xx_gmu.o \
 	adreno_a6xx_gmu_snapshot.o \
@@ -58,17 +49,6 @@ msm_kgsl-y += \
 	adreno_cp_parser.o \
 	adreno_dispatch.o \
 	adreno_drawctxt.o \
-	adreno_gen7.o \
-	adreno_gen7_gmu.o \
-	adreno_gen7_gmu_snapshot.o \
-	adreno_gen7_hfi.o \
-	adreno_gen7_hwsched.o \
-	adreno_gen7_hwsched_hfi.o \
-	adreno_gen7_perfcounter.o \
-	adreno_gen7_preempt.o \
-	adreno_gen7_ringbuffer.o \
-	adreno_gen7_rpmh.o \
-	adreno_gen7_snapshot.o \
 	adreno_hwsched.o \
 	adreno_ioctl.o \
 	adreno_perfcounter.o \
