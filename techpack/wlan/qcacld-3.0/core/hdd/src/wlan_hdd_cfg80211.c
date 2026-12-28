@@ -7077,8 +7077,8 @@ __wlan_hdd_cfg80211_get_wifi_info(struct wiphy *wiphy,
 {
 	struct hdd_context *hdd_ctx = wiphy_priv(wiphy);
 	struct nlattr *tb_vendor[QCA_WLAN_VENDOR_ATTR_WIFI_INFO_GET_MAX + 1];
-	tSirVersionString driver_version;
-	tSirVersionString firmware_version;
+	uint8_t *driver_version;
+	uint8_t *firmware_version;
 	int status;
 	struct sk_buff *reply_skb;
 	uint32_t skb_len = 0, count = 0;
@@ -7096,18 +7096,28 @@ __wlan_hdd_cfg80211_get_wifi_info(struct wiphy *wiphy,
 	if (status)
 		return status;
 
+	driver_version = qdf_mem_malloc(sizeof(tSirVersionString));
+	firmware_version = qdf_mem_malloc(sizeof(tSirVersionString));
+	if (!driver_version || !firmware_version) {
+		qdf_mem_free(driver_version);
+		qdf_mem_free(firmware_version);
+		return -ENOMEM;
+	}
+
 	if (wlan_cfg80211_nla_parse(tb_vendor,
 				    QCA_WLAN_VENDOR_ATTR_WIFI_INFO_GET_MAX,
 				    data, data_len,
 				    qca_wlan_vendor_get_wifi_info_policy)) {
 		hdd_err("WIFI_INFO_GET NL CMD parsing failed");
+		qdf_mem_free(driver_version);
+		qdf_mem_free(firmware_version);
 		return -EINVAL;
 	}
 
 	if (tb_vendor[QCA_WLAN_VENDOR_ATTR_WIFI_INFO_DRIVER_VERSION]) {
 		hdd_debug("Rcvd req for Driver version");
 		strlcpy(driver_version, QWLAN_VERSIONSTR,
-			sizeof(driver_version));
+			sizeof(tSirVersionString));
 		skb_len += strlen(driver_version) + 1;
 		count++;
 	}
@@ -7117,7 +7127,7 @@ __wlan_hdd_cfg80211_get_wifi_info(struct wiphy *wiphy,
 		if (!pld_get_soc_info(hdd_ctx->parent_dev, &info))
 			stt_flag = true;
 
-		snprintf(firmware_version, sizeof(firmware_version),
+		snprintf(firmware_version, sizeof(tSirVersionString),
 			"FW:%d.%d.%d.%d.%d.%d HW:%s STT:%s",
 			hdd_ctx->fw_version_info.major_spid,
 			hdd_ctx->fw_version_info.minor_spid,
@@ -7139,6 +7149,8 @@ __wlan_hdd_cfg80211_get_wifi_info(struct wiphy *wiphy,
 
 	if (count == 0) {
 		hdd_err("unknown attribute in get_wifi_info request");
+		qdf_mem_free(driver_version);
+		qdf_mem_free(firmware_version);
 		return -EINVAL;
 	}
 
@@ -7147,6 +7159,8 @@ __wlan_hdd_cfg80211_get_wifi_info(struct wiphy *wiphy,
 
 	if (!reply_skb) {
 		hdd_err("cfg80211_vendor_cmd_alloc_reply_skb failed");
+		qdf_mem_free(driver_version);
+		qdf_mem_free(firmware_version);
 		return -ENOMEM;
 	}
 
@@ -7171,11 +7185,16 @@ __wlan_hdd_cfg80211_get_wifi_info(struct wiphy *wiphy,
 			goto error_nla_fail;
 	}
 
-	return cfg80211_vendor_cmd_reply(reply_skb);
+	status = cfg80211_vendor_cmd_reply(reply_skb);
+	qdf_mem_free(driver_version);
+	qdf_mem_free(firmware_version);
+	return status;
 
 error_nla_fail:
 	hdd_err("nla put fail");
 	kfree_skb(reply_skb);
+	qdf_mem_free(driver_version);
+	qdf_mem_free(firmware_version);
 	return -EINVAL;
 }
 

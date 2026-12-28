@@ -357,6 +357,14 @@ static int qca_download_firmware(struct hci_dev *hdev,
 	bt_dev_info(hdev, "QCA Downloading %s", config->fwname);
 
 	ret = request_firmware(&fw, config->fwname, &hdev->dev);
+	if (ret && !strncmp(config->fwname, "qca/", 4)) {
+		/*
+		 * Android ships BT firmware flat in bt_firmware/image
+		 * (e.g. crbtfw21.tlv), without the qca/ prefix used by
+		 * the mainline /lib/firmware layout. Retry flat.
+		 */
+		ret = request_firmware(&fw, config->fwname + 4, &hdev->dev);
+	}
 	if (ret) {
 		bt_dev_err(hdev, "QCA Failed to request file: %s (%d)",
 			   config->fwname, ret);

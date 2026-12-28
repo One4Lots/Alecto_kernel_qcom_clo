@@ -1,0 +1,157 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * QUPv3 wrap0 SE3 UART with the WCN3990 Bluetooth HCI controller,
+ * the ICNSS2 WLAN platform device, the WCN3990 BT power (btpower)
+ * node and the LPASS SLIMbus NGD with the BTFM SLIMbus slave, from
+ * the downstream atoll.dtsi / atoll-qupv3.dtsi.
+ *
+ * Adaptations for the in-tree drivers:
+ *  - UART3 uses the mainline "qcom,geni-uart" form (the downstream
+ *    "qcom,msm-geni-serial-hs" node is re-expressed as a geni-se-qup
+ *    wrapper child, like the SE11 SPI in curtana-touch.dtsi); the
+ *    BT child is the serdev "qcom,wcn3990-bt" node consumed by
+ *    hci_qca with vddio/vddxo/vddrf/vddch0 mapped to the same rails
+ *    the downstream btpower node uses.
+ *  - The btpower node uses the in-tree "qcom,wcn3990" compatible
+ *    and "qcom,bt-vdd-*" supply/config properties (downstream uses
+ *    "qca,wcn3990" / "qca,bt-vdd-*"); the missing bt-vdd-smps rail
+ *    is tolerated by the in-tree driver.
+ *  - The SLIMbus controller uses the in-tree "qcom,slim-ngd-v2.1.0"
+ *    compatible with an ngd@1 child; the BTFM slave is expressed in
+ *    mainline slim-device form ("slim217,220", reg <1 0>), matching
+ *    the downstream elemental address [00 01 20 02 17 02].
+ *  - ICNSS keeps the downstream register/IRQ/regulator form (the
+ *    in-tree icnss2 "qcom,icnss" entry is the Adrastea/WCN3990
+ *    path) and adds qcom,iommu-dma-addr-pool, which the in-tree
+ *    icnss2 SMMU parser reads instead of the reg entry.
+ */
+
+#include <dt-bindings/clock/qcom,gcc-curtana.h>
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+&soc {
+	qupv3_0_wrap: geni-se-qup@880000 {
+		compatible = "qcom,geni-se-qup";
+		reg = <0x00880000 0x6000>;
+		clock-names = "m-ahb", "s-ahb";
+		clocks = <&clock_gcc GCC_QUPV3_WRAP_0_M_AHB_CLK>,
+			 <&clock_gcc GCC_QUPV3_WRAP_0_S_AHB_CLK>;
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges = <0x00000000 0x00000000 0x00000000 0xffffffff 0xffffffff>;
+
+		qupv3_se3_4uart: serial@88c000 {
+			compatible = "qcom,geni-uart";
+			reg = <0 0x0088c000 0 0x4000>;
+			clock-names = "se";
+			clocks = <&clock_gcc GCC_QUPV3_WRAP0_S3_CLK>;
+			pinctrl-names = "default", "sleep";
+			pinctrl-0 = <&qupv3_se3_ctsrx>,
+				    <&qupv3_se3_rts>,
+				    <&qupv3_se3_tx>;
+			pinctrl-1 = <&qupv3_se3_default_ctsrtsrx>,
+				    <&qupv3_se3_default_tx>;
+			interrupts-extended = <&intc GIC_SPI 604 IRQ_TYPE_LEVEL_HIGH>,
+					      <&tlmm 41 IRQ_TYPE_LEVEL_HIGH>;
+			status = "ok";
+
+			wcn3990_bt: wcn3990-bt {
+				compatible = "qcom,wcn3990-bt";
+				vddio-supply = <&pm6150_l10>;
+				vddxo-supply = <&pm6150l_l1>;
+				vddrf-supply = <&pm6150l_l2>;
+				vddch0-supply = <&pm6150l_l10>;
+				max-speed = <3200000>;
+			};
+		};
+	};
+
+	icnss: qcom,icnss@18800000 {
+		compatible = "qcom,icnss";
+		reg = <0x18800000 0x800000>,
+		      <0xa0000000 0x10000000>,
+		      <0xb0000000 0x10000>;
+		reg-names = "membase", "smmu_iova_base", "smmu_iova_ipa";
+		iommus = <&apps_smmu 0xC0 1>;
+		interrupts = <GIC_SPI 414 IRQ_TYPE_LEVEL_HIGH /* CE0 */ >,
+			     <GIC_SPI 415 IRQ_TYPE_LEVEL_HIGH /* CE1 */ >,
+			     <GIC_SPI 416 IRQ_TYPE_LEVEL_HIGH /* CE2 */ >,
+			     <GIC_SPI 417 IRQ_TYPE_LEVEL_HIGH /* CE3 */ >,
+			     <GIC_SPI 418 IRQ_TYPE_LEVEL_HIGH /* CE4 */ >,
+			     <GIC_SPI 419 IRQ_TYPE_LEVEL_HIGH /* CE5 */ >,
+			     <GIC_SPI 420 IRQ_TYPE_LEVEL_HIGH /* CE6 */ >,
+			     <GIC_SPI 421 IRQ_TYPE_LEVEL_HIGH /* CE7 */ >,
+			     <GIC_SPI 422 IRQ_TYPE_LEVEL_HIGH /* CE8 */ >,
+			     <GIC_SPI 423 IRQ_TYPE_LEVEL_HIGH /* CE9 */ >,
+			     <GIC_SPI 424 IRQ_TYPE_LEVEL_HIGH /* CE10 */ >,
+			     <GIC_SPI 425 IRQ_TYPE_LEVEL_HIGH /* CE11 */ >;
+		qcom,wlan-msa-fixed-region = <&wlan_fw_mem>;
+		qcom,hyp_disabled;
+		qcom,iommu-dma-addr-pool = <0xa0000000 0x10000000>;
+		vdd-cx-mx-supply = <&pm6150_l9>;
+		vdd-1.8-xo-supply = <&pm6150l_l1>;
+		vdd-1.3-rfa-supply = <&pm6150l_l2>;
+		vdd-3.3-ch0-supply = <&pm6150l_l10>;
+		vdd-3.3-ch1-supply = <&pm6150l_l11>;
+		qcom,vdd-cx-mx-config = <640000 640000>;
+		qcom,vdd-3.3-ch0-config = <3000000 3312000>;
+		qcom,vdd-3.3-ch1-config = <3000000 3312000>;
+		status = "ok";
+
+		qcom,smp2p_map_wlan_1_in {
+			interrupts-extended = <&smp2p_wlan_1_in 0 0>,
+					      <&smp2p_wlan_1_in 1 0>;
+			interrupt-names = "qcom,smp2p-force-fatal-error",
+					  "qcom,smp2p-early-crash-ind";
+		};
+	};
+
+	slim_aud: slim@62ec0000 {
+		compatible = "qcom,slim-ngd-v2.1.0";
+		reg = <0x62ec0000 0x2c000>,
+		      <0x62e84000 0x2a000>;
+		reg-names = "slimbus_physical", "slimbus_bam_physical";
+		interrupts = <GIC_SPI 163 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 164 IRQ_TYPE_LEVEL_HIGH>;
+		interrupt-names = "slimbus_irq", "slimbus_bam_irq";
+		qcom,apps-ch-pipes = <0x700000>;
+		qcom,ea-pc = <0x340>;
+		iommus = <&apps_smmu 0x1026 0x0>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		status = "ok";
+
+		ngd@1 {
+			reg = <1>;
+			#address-cells = <2>;
+			#size-cells = <0>;
+
+			btfmslim_codec: wcn3990@1 {
+				compatible = "slim217,220";
+				reg = <1 0>;
+			};
+		};
+	};
+
+	btpower_wcn3990: bt_wcn3990 {
+		compatible = "qcom,wcn3990";
+		qcom,bt-vdd-io-supply = <&pm6150_l10>;	/* IO */
+		qcom,bt-vdd-core-supply = <&pm6150l_l2>;	/* RFA */
+		qcom,bt-vdd-pa-supply = <&pm6150l_l10>;	/* CH0 */
+		qcom,bt-vdd-xtal-supply = <&pm6150l_l1>;	/* XO */
+
+		qcom,bt-vdd-io-config = <1800000 1832000 0 0>;
+		qcom,bt-vdd-core-config = <1304000 1304000 0 0>;
+		qcom,bt-vdd-pa-config = <3000000 3312000 0 0>;
+		qcom,bt-vdd-xtal-config = <1800000 1800000 0 0>;
+		status = "ok";
+	};
+};
+
+/ {
+	aliases {
+		hsuart0 = &qupv3_se3_4uart;
+	};
+};
