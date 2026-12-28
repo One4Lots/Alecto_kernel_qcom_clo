@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * QUPv3 wrapper/SE11 SPI and the FocalTech FT8756 touch controller
+ * (SPI, reset on tlmm8, IRQ on tlmm9), from the downstream
+ * touchscreen.dtsi. Node forms follow sc7180.dtsi.
+ *
+ * The downstream node also declares touch_vddio/touch_lab/touch_ibb
+ * for the Xiaomi vendor driver variant; the in-tree FTS driver
+ * instead uses vdd (3.0-3.3V, mapped to pm6150l_l7) and vcc_i2c
+ * (1.8V, shared with the panel vddio rail).
+ *
+ * The NT36675 (Tianma panel) touch variant sharing this SPI bus in
+ * the downstream DT is not populated yet.
+ */
+
+#include <dt-bindings/clock/qcom,gcc-curtana.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+&soc {
+	qupv3_1_wrap: geni-se-qup@ac0000 {
+		compatible = "qcom,geni-se-qup";
+		reg = <0 0x00ac0000 0 0x6000>;
+		clock-names = "m-ahb", "s-ahb";
+		clocks = <&clock_gcc GCC_QUPV3_WRAP_1_M_AHB_CLK>,
+			 <&clock_gcc GCC_QUPV3_WRAP_1_S_AHB_CLK>;
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges = <0x00000000 0x00000000 0x00000000 0xffffffff 0xffffffff>;
+
+		qupv3_se11_spi: spi@a94000 {
+			compatible = "qcom,geni-spi";
+			reg = <0 0x00a94000 0 0x4000>;
+			clock-names = "se";
+			clocks = <&clock_gcc GCC_QUPV3_WRAP1_S5_CLK>;
+			pinctrl-names = "default", "sleep";
+			pinctrl-0 = <&qupv3_se11_spi_active>;
+			pinctrl-1 = <&qupv3_se11_spi_sleep>;
+			interrupts = <GIC_SPI 358 IRQ_TYPE_LEVEL_HIGH>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			spi-max-frequency = <50000000>;
+
+			touchscreen: touchscreen@0 {
+				compatible = "focaltech,fts",
+					     "focaltech,fts_ts";
+				reg = <0>;
+				spi-max-frequency = <10000000>;
+
+				pinctrl-names = "pmx_ts_active",
+						"pmx_ts_suspend",
+						"pmx_ts_release";
+				pinctrl-0 = <&ts_active>;
+				pinctrl-1 = <&ts_int_suspend
+					     &ts_reset_suspend>;
+				pinctrl-2 = <&ts_release>;
+
+				vdd-supply = <&pm6150l_l7>;
+				vcc_i2c-supply = <&pm6150_l18>;
+
+				focaltech,reset-gpio = <&tlmm 8 0x01>;
+				focaltech,irq-gpio = <&tlmm 9 0x02>;
+				focaltech,max-touch-number = <10>;
+				focaltech,display-coords = <0 0 1080 2400>;
+				focaltech,ic-type = <0x87560815>;
+			};
+		};
+	};
+};
