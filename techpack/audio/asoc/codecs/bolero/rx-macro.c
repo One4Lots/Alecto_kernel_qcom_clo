@@ -4225,7 +4225,7 @@ static int rx_macro_probe(struct platform_device *pdev)
 		}
 	}
 	rx_priv->rx_swr_gpio_p = of_parse_phandle(pdev->dev.of_node,
-					"qcom,rx-swr-gpios", 0);
+					"qcom,rx-swr-pinctrl", 0);
 	if (!rx_priv->rx_swr_gpio_p && is_used_rx_swr_gpio) {
 		dev_err(&pdev->dev, "%s: swr_gpios handle not provided!\n",
 			__func__);

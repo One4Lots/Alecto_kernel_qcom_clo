@@ -3244,7 +3244,7 @@ static int wsa_macro_probe(struct platform_device *pdev)
 		}
 	}
 	wsa_priv->wsa_swr_gpio_p = of_parse_phandle(pdev->dev.of_node,
-					"qcom,wsa-swr-gpios", 0);
+					"qcom,wsa-swr-pinctrl", 0);
 	if (!wsa_priv->wsa_swr_gpio_p && is_used_wsa_swr_gpio) {
 		dev_err(&pdev->dev, "%s: swr_gpios handle not provided!\n",
 			__func__);

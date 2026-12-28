@@ -250,6 +250,11 @@
 					reg = <3>;
 				};
 			};
+			qcom,apr_tal_rpmsg {
+				qcom,glink-channels = "apr_audio_svc";
+				qcom,intents = <0x200 20>;
+			};
+
 		};
 	};
 

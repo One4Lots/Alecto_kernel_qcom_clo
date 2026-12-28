@@ -11,8 +11,13 @@ endif
 ifeq ($(KERNEL_BUILD), 1)
 	# These are configurable via Kconfig for kernel-based builds
 	# Need to explicitly configure for Android-based builds
-	AUDIO_BLD_DIR := $(ANDROID_BUILD_TOP)/kernel/msm-4.19
+	AUDIO_BLD_DIR := $(srctree)
 	AUDIO_ROOT := $(AUDIO_BLD_DIR)/techpack/audio
+endif
+
+ifeq ($(CONFIG_ARCH_QCOM_CURTANA), y)
+	include $(AUDIO_ROOT)/config/konaauto.conf
+	INCS    +=  -include $(AUDIO_ROOT)/config/konaautoconf.h
 endif
 
 ifeq ($(TARGET_SUPPORT), sa410m)
