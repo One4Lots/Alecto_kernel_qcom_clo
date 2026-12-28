@@ -883,12 +883,31 @@ static const struct qcom_cc_desc disp_cc_curtana_desc = {
 static int disp_cc_curtana_probe(struct platform_device *pdev)
 {
 	struct regmap *regmap;
+	struct clk *cxo;
 	int ret;
 
 	regmap = qcom_cc_map(pdev, &disp_cc_curtana_desc);
 	if (IS_ERR(regmap)) {
 		dev_err(&pdev->dev, "Failed to map dispcc registers\n");
 		return PTR_ERR(regmap);
+	}
+
+	/*
+	 * The curtana clock drivers reference external parents by global
+	 * name (parent_names), including "bi_tcxo". Nothing in this tree
+	 * registers that clock, so register it from the DT "cxo" input
+	 * here (cf. qcom_cc_register_board_clocks() in downstream trees).
+	 */
+	cxo = devm_clk_get(&pdev->dev, "cxo");
+	if (IS_ERR(cxo)) {
+		dev_err(&pdev->dev, "Failed to get cxo clock\n");
+		return PTR_ERR(cxo);
+	}
+
+	if (IS_ERR(clk_register_fixed_rate(&pdev->dev, "bi_tcxo", NULL, 0,
+					   clk_get_rate(cxo)))) {
+		dev_err(&pdev->dev, "Failed to register bi_tcxo clock\n");
+		return -ENODEV;
 	}
 
 	clk_fabia_pll_configure(&disp_cc_pll0, regmap, &disp_cc_pll0_config);

@@ -495,7 +495,7 @@ static int a6xx_hfi_start_v1(struct a6xx_gmu *gmu, int boot_state)
 	return 0;
 }
 
-int a6xx_hfi_start(struct a6xx_gmu *gmu, int boot_state)
+int msm_a6xx_hfi_start(struct a6xx_gmu *gmu, int boot_state)
 {
 	int ret;
 
@@ -526,7 +526,7 @@ int a6xx_hfi_start(struct a6xx_gmu *gmu, int boot_state)
 	return 0;
 }
 
-void a6xx_hfi_stop(struct a6xx_gmu *gmu)
+void msm_a6xx_hfi_stop(struct a6xx_gmu *gmu)
 {
 	int i;
 
@@ -568,7 +568,7 @@ static void a6xx_hfi_queue_init(struct a6xx_hfi_queue *queue,
 	header->write_index = 0;
 }
 
-void a6xx_hfi_init(struct a6xx_gmu *gmu)
+void msm_a6xx_hfi_init(struct a6xx_gmu *gmu)
 {
 	struct a6xx_gmu_bo *hfi = &gmu->hfi;
 	struct a6xx_hfi_queue_table_header *table = hfi->virt;
