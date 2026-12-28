@@ -73,7 +73,7 @@ static irqreturn_t a6xx_hfi_irq(int irq, void *data)
 	return IRQ_HANDLED;
 }
 
-bool a6xx_gmu_sptprac_is_on(struct a6xx_gmu *gmu)
+bool msm_a6xx_gmu_sptprac_is_on(struct a6xx_gmu *gmu)
 {
 	u32 val;
 
@@ -89,7 +89,7 @@ bool a6xx_gmu_sptprac_is_on(struct a6xx_gmu *gmu)
 }
 
 /* Check to see if the GX rail is still powered */
-bool a6xx_gmu_gx_is_on(struct a6xx_gmu *gmu)
+bool msm_a6xx_gmu_gx_is_on(struct a6xx_gmu *gmu)
 {
 	u32 val;
 
@@ -193,7 +193,7 @@ static bool a6xx_gmu_check_idle_level(struct a6xx_gmu *gmu)
 
 	if (val == local) {
 		if (gmu->idle_level != GMU_IDLE_STATE_IFPC ||
-			!a6xx_gmu_gx_is_on(gmu))
+			!msm_a6xx_gmu_gx_is_on(gmu))
 			return true;
 	}
 
@@ -201,7 +201,7 @@ static bool a6xx_gmu_check_idle_level(struct a6xx_gmu *gmu)
 }
 
 /* Wait for the GMU to get to its most idle state */
-int a6xx_gmu_wait_for_idle(struct a6xx_gmu *gmu)
+int msm_a6xx_gmu_wait_for_idle(struct a6xx_gmu *gmu)
 {
 	return spin_until(a6xx_gmu_check_idle_level(gmu));
 }
@@ -856,7 +856,7 @@ static void a6xx_gmu_rpmh_off(struct a6xx_gmu *gmu)
 static void a6xx_gmu_force_off(struct a6xx_gmu *gmu)
 {
 	/* Flush all the queues */
-	a6xx_hfi_stop(gmu);
+	msm_a6xx_hfi_stop(gmu);
 
 	/* Stop the interrupts */
 	a6xx_gmu_irq_disable(gmu);
@@ -950,7 +950,7 @@ int a6xx_gmu_resume(struct a6xx_gpu *a6xx_gpu)
 	if (ret)
 		goto out;
 
-	ret = a6xx_hfi_start(gmu, status);
+	ret = msm_a6xx_hfi_start(gmu, status);
 	if (ret)
 		goto out;
 
@@ -1036,7 +1036,7 @@ static void a6xx_gmu_shutdown(struct a6xx_gmu *gmu)
 	val = gmu_read(gmu, REG_A6XX_GPU_GMU_CX_GMU_RPMH_POWER_STATE);
 
 	if (val != 0xf) {
-		int ret = a6xx_gmu_wait_for_idle(gmu);
+		int ret = msm_a6xx_gmu_wait_for_idle(gmu);
 
 		/* If the GMU isn't responding assume it is hung */
 		if (ret) {
@@ -1069,7 +1069,7 @@ static void a6xx_gmu_shutdown(struct a6xx_gmu *gmu)
 	}
 
 	/* Turn off HFI */
-	a6xx_hfi_stop(gmu);
+	msm_a6xx_hfi_stop(gmu);
 
 	/* Stop the interrupts and mask the hardware */
 	a6xx_gmu_irq_disable(gmu);
@@ -1425,7 +1425,7 @@ static int a6xx_gmu_get_irq(struct a6xx_gmu *gmu, struct platform_device *pdev,
 	return irq;
 }
 
-void a6xx_gmu_remove(struct a6xx_gpu *a6xx_gpu)
+void msm_a6xx_gmu_remove(struct a6xx_gpu *a6xx_gpu)
 {
 	struct a6xx_gmu *gmu = &a6xx_gpu->gmu;
 	struct platform_device *pdev = to_platform_device(gmu->dev);
@@ -1557,7 +1557,7 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
 	a6xx_gmu_pwrlevels_probe(gmu);
 
 	/* Set up the HFI queues */
-	a6xx_hfi_init(gmu);
+	msm_a6xx_hfi_init(gmu);
 
 	gmu->initialized = true;
 

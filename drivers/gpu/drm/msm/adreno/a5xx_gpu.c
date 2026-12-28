@@ -521,7 +521,7 @@ static int a5xx_zap_shader_init(struct msm_gpu *gpu)
 	if (loaded)
 		return a5xx_zap_shader_resume(gpu);
 
-	ret = adreno_zap_shader_load(gpu, GPU_PAS_ID);
+	ret = msm_adreno_zap_shader_load(gpu, GPU_PAS_ID);
 
 	loaded = !ret;
 	return ret;
@@ -921,7 +921,7 @@ bool a5xx_idle(struct msm_gpu *gpu, struct msm_ringbuffer *ring)
 	}
 
 	/* wait for CP to drain ringbuffer: */
-	if (!adreno_idle(gpu, ring))
+	if (!msm_adreno_idle(gpu, ring))
 		return false;
 
 	if (spin_until(_a5xx_check_idle(gpu))) {

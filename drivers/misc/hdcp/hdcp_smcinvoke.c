@@ -16,6 +16,25 @@
 #include "hdcp1_ops.h"
 #include "hdcp2p2.h"
 
+/*
+ * SMCInvoke core is unavailable when CONFIG_QCOM_SMCINVOKE is off
+ * (it depends on the pruned Gunyah mem-buf stack). HDCP then uses
+ * the QSEECOM interface (see hdcp_module_init); these stubs make
+ * the smcinvoke path fail cleanly if it is ever selected.
+ */
+#ifndef CONFIG_QCOM_SMCINVOKE
+int32_t get_client_env_object(struct smci_object *client_env_obj)
+{
+	return -ENODEV;
+}
+
+char *firmware_request_from_smcinvoke(const char *appname, size_t *fw_size,
+				      struct qtee_shm *shm)
+{
+	return NULL;
+}
+#endif
+
 static int hdcp1_verify_key(struct hdcp1_smcinvoke_handle *handle)
 {
 	int ret = 0;

@@ -199,13 +199,13 @@ enum a6xx_gmu_oob_state {
 #define GMU_OOB_PERFCOUNTER_ACK_NEW	30
 #define GMU_OOB_PERFCOUNTER_CLEAR_NEW	30
 
-void a6xx_hfi_init(struct a6xx_gmu *gmu);
-int a6xx_hfi_start(struct a6xx_gmu *gmu, int boot_state);
-void a6xx_hfi_stop(struct a6xx_gmu *gmu);
+void msm_a6xx_hfi_init(struct a6xx_gmu *gmu);
+int msm_a6xx_hfi_start(struct a6xx_gmu *gmu, int boot_state);
+void msm_a6xx_hfi_stop(struct a6xx_gmu *gmu);
 int a6xx_hfi_send_prep_slumber(struct a6xx_gmu *gmu);
 int a6xx_hfi_set_freq(struct a6xx_gmu *gmu, int index);
 
-bool a6xx_gmu_gx_is_on(struct a6xx_gmu *gmu);
-bool a6xx_gmu_sptprac_is_on(struct a6xx_gmu *gmu);
+bool msm_a6xx_gmu_gx_is_on(struct a6xx_gmu *gmu);
+bool msm_a6xx_gmu_sptprac_is_on(struct a6xx_gmu *gmu);
 
 #endif

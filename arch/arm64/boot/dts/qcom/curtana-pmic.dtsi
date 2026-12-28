@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * PM6150L SPMI peripherals needed by the display pipeline:
+ * LAB/IBB panel boost regulators and the WLED backlight controller.
+ * The pm6150l SPMI device nodes (sid 4/5) and its GPIO block come from
+ * the in-tree pm6150l.dtsi.
+ */
+
+#include <dt-bindings/interrupt-controller/irq.h>
+#include <dt-bindings/spmi/spmi.h>
+
+#include "pm6150l.dtsi"
+
+&pm6150l_lsid5 {
+	pm6150l_labibb: labibb {
+		compatible = "qcom,pmi8998-lab-ibb";
+
+		pm6150l_ibb: ibb {
+			interrupts = <0x5 0xdc 0x2 IRQ_TYPE_EDGE_RISING>;
+			regulator-name = "ibb";
+			regulator-min-microvolt = <4600000>;
+			regulator-max-microvolt = <6000000>;
+		};
+
+		pm6150l_lab: lab {
+			interrupts = <0x5 0xde 0x0 IRQ_TYPE_EDGE_RISING>;
+			regulator-name = "lab";
+			regulator-min-microvolt = <4600000>;
+			regulator-max-microvolt = <6000000>;
+		};
+	};
+
+	pm6150l_wled: wled@d800 {
+		compatible = "qcom,pm6150l-spmi-wled";
+		reg = <0xd800>;
+		label = "wled";
+		default-brightness = <4095>;
+		max-brightness = <4095>;
+	};
+};

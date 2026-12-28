@@ -33,7 +33,7 @@ static inline bool _a6xx_check_idle(struct msm_gpu *gpu)
 bool a6xx_idle(struct msm_gpu *gpu, struct msm_ringbuffer *ring)
 {
 	/* wait for CP to drain ringbuffer: */
-	if (!adreno_idle(gpu, ring))
+	if (!msm_adreno_idle(gpu, ring))
 		return false;
 
 	if (spin_until(_a6xx_check_idle(gpu))) {
@@ -684,7 +684,7 @@ static int a6xx_zap_shader_init(struct msm_gpu *gpu)
 	if (loaded)
 		return 0;
 
-	ret = adreno_zap_shader_load(gpu, GPU_PAS_ID);
+	ret = msm_adreno_zap_shader_load(gpu, GPU_PAS_ID);
 
 	loaded = !ret;
 	return ret;
@@ -1174,7 +1174,7 @@ static void a6xx_destroy(struct msm_gpu *gpu)
 		drm_gem_object_put(a6xx_gpu->shadow_bo);
 	}
 
-	a6xx_gmu_remove(a6xx_gpu);
+	msm_a6xx_gmu_remove(a6xx_gpu);
 
 	adreno_gpu_cleanup(adreno_gpu);
 	kfree(a6xx_gpu);
