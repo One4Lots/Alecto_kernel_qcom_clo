@@ -203,7 +203,7 @@ def main():
     for path in paths:
         # If 'path' is a directory, handle all .cmd files under it.
         # Otherwise, handle .cmd files associated with the file.
-        # Most of built-in objects are linked via archives (built-in.a or lib.a)
+        # Most of built-in objects are linked via archives (built-in.o or lib.a)
         # but some objects are linked to vmlinux directly.
         # Modules are listed in modules.order.
         if os.path.isdir(path):
