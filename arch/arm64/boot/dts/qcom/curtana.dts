@@ -11,6 +11,10 @@
 #include "curtana-regulator.dtsi"
 #include "curtana-pinctrl.dtsi"
 #include "curtana-gdsc.dtsi"
+#include "curtana-rproc.dtsi"
+#include "curtana-watchdog.dtsi"
+#include "curtana-ufs.dtsi"
+#include "curtana-usb.dtsi"
 
 / {
 	model = "Xiaomi Redmi Note 9 Pro India (curtana)";

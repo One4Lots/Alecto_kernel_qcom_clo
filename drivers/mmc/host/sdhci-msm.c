@@ -2877,7 +2877,6 @@ sdhci_msm_ice_resume(struct sdhci_msm_host *msm_host)
 
 void sdhci_msm_ice_disable(struct sdhci_msm_host *msm_host)
 {
-	return 0;
 }
 #endif /* !CONFIG_MMC_CRYPTO */
 
@@ -4857,8 +4856,10 @@ static int sdhci_msm_post_hibernation(struct sdhci_msm_host *msm_host)
 	if (!mhost->card)
 		return ret;
 
+#if IS_ENABLED(CONFIG_MMC_CRYPTO)
 	if (mhost->caps2 & MMC_CAP2_CRYPTO)
 		blk_ksm_reprogram_all_keys(&mhost->ksm);
+#endif
 
 	mmc_get_card(mhost->card, NULL);
 

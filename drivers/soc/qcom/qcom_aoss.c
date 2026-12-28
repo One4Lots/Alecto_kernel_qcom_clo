@@ -714,6 +714,7 @@ static const struct dev_pm_ops aoss_qmp_mbox_pm_ops = {
 };
 
 static const struct of_device_id qmp_dt_match[] = {
+	{ .compatible = "qcom,curtana-aoss-qmp", },
 	{ .compatible = "qcom,sc7180-aoss-qmp", },
 	{ .compatible = "qcom,sdm845-aoss-qmp", },
 	{ .compatible = "qcom,sm8150-aoss-qmp", },

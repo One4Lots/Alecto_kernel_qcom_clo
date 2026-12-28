@@ -14,6 +14,7 @@
 #include <linux/of.h>
 #include <linux/of_device.h>
 #include <linux/clk-provider.h>
+#include "gdsc.h"
 #include <linux/regmap.h>
 #include <linux/reset-controller.h>
 
@@ -2698,6 +2699,18 @@ static const struct regmap_config gcc_curtana_regmap_config = {
 	.fast_io = true,
 };
 
+static struct gdsc usb30_prim_gdsc = {
+	.gdscr = 0x0f004,
+	.pd = {
+		.name = "usb30_prim_gdsc",
+	},
+	.pwrsts = PWRSTS_OFF_ON,
+};
+
+static struct gdsc *gcc_curtana_gdscs[] = {
+	&usb30_prim_gdsc,
+};
+
 static const struct qcom_cc_desc gcc_curtana_desc = {
 	.config = &gcc_curtana_regmap_config,
 	.clk_hws = gcc_curtana_hws,
@@ -2708,6 +2721,8 @@ static const struct qcom_cc_desc gcc_curtana_desc = {
 	.num_clks = ARRAY_SIZE(gcc_curtana_clocks),
 	.resets = gcc_curtana_resets,
 	.num_resets = ARRAY_SIZE(gcc_curtana_resets),
+	.gdscs = gcc_curtana_gdscs,
+	.num_gdscs = ARRAY_SIZE(gcc_curtana_gdscs),
 };
 
 
