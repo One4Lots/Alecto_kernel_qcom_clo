@@ -523,6 +523,88 @@ config MSM_GCC_LAHAINA
 	  Say Y if you want to use peripheral devices such as UART, SPI, I2C,
 	  USB, UFS, SD/eMMC, PCIe, etc.
 
+config MSM_GCC_CURTANA
+	tristate "curtana Global Clock Controller"
+	depends on COMMON_CLK_QCOM
+	depends on ARCH_QCOM_CURTANA
+	select QCOM_GDSC
+	help
+	  Support for the global clock controller on the curtana platform.
+	  Say Y if you want to use peripheral devices such as UART, SPI, I2C,
+	  USB, UFS, SD/eMMC, etc.
+
+
+config MSM_CAMCC_CURTANA
+	tristate "curtana Camera Clock Controller"
+	depends on COMMON_CLK_QCOM
+	depends on ARCH_QCOM_CURTANA
+	help
+	  Support for the camera clock controller on the curtana platform.
+	  Say Y if you want to support camera devices and functionality such
+	  as capturing pictures.
+
+config MSM_DISPCC_CURTANA
+	tristate "curtana Display Clock Controller"
+	depends on COMMON_CLK_QCOM
+	depends on ARCH_QCOM_CURTANA
+	select QCOM_GDSC
+	select MSM_GCC_CURTANA
+	help
+	  Support for the display clock controller on the curtana platform.
+	  Say Y if you want to support display devices and functionality such
+	  as splash screen.
+
+config MSM_GPUCC_CURTANA
+	tristate "curtana Graphics Clock Controller"
+	depends on COMMON_CLK_QCOM
+	depends on ARCH_QCOM_CURTANA
+	help
+	  Support for the graphics clock controller on the curtana platform.
+	  Say Y if you want to support graphics controller devices and
+	  functionality such as 3D graphics.
+
+config MSM_VIDEOCC_CURTANA
+	tristate "curtana Video Clock Controller"
+	depends on COMMON_CLK_QCOM
+	depends on ARCH_QCOM_CURTANA
+	select QCOM_GDSC
+	select MSM_GCC_CURTANA
+	help
+	  Support for the video clock controller on the curtana platform.
+	  Say Y if you want to support video devices and functionality such
+	  as video encode/decode.
+
+config MSM_NPUCC_CURTANA
+	tristate "curtana NPU Clock Controller"
+	depends on COMMON_CLK_QCOM
+	depends on ARCH_QCOM_CURTANA
+	select QCOM_GDSC
+	help
+	  Support for the NPU clock controller on the curtana platform.
+	  Say Y if you want to support NPU devices and functionality such
+	  as neural network acceleration.
+
+config MSM_DEBUGCC_CURTANA
+	tristate "curtana Debug Clock Controller"
+	depends on COMMON_CLK_QCOM
+	depends on ARCH_QCOM_CURTANA
+	help
+	  Support for the debug clock controller on the curtana platform.
+	  Say Y if you want to measure clock frequencies through the debug
+	  mux infrastructure.
+
+
+config MSM_CPUCC_CURTANA
+	tristate "curtana CPU Clock Controller (OSM)"
+	depends on COMMON_CLK_QCOM
+	depends on ARCH_QCOM_CURTANA
+	depends on CPU_FREQ
+	help
+	  Support for the CPU clock controller on the curtana platform.
+	  The OSM hardware in the CPUC block drives the two CPU clusters
+	  and the L3 interconnect; this driver also registers the
+	  cpufreq driver for the platform.
+
 config MSM_VIDEOCC_LAHAINA
 	tristate "LAHAINA Video Clock Controller"
 	select MSM_GCC_LAHAINA
