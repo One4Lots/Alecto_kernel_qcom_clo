@@ -10,6 +10,7 @@
 #include <dt-bindings/spmi/spmi.h>
 
 #include "pm6150l.dtsi"
+#include "pm6150.dtsi"
 
 &pm6150l_lsid5 {
 	pm6150l_labibb: labibb {
