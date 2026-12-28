@@ -24,7 +24,7 @@
 &soc {
 	mdss: mdss@ae00000 {
 		compatible = "qcom,curtana-mdss";
-		reg = <0 0x0ae00000 0 0x1000>;
+		reg = <0x0ae00000 0x1000>;
 		reg-names = "mdss";
 
 		clocks = <&clock_gcc GCC_DISP_AHB_CLK>,
