@@ -236,11 +236,12 @@ void ipa_assert(void)
 EXPORT_SYMBOL(ipa_assert);
 
 #if defined(CONFIG_IPA_EMULATION)
-static bool running_emulation = true;
+static bool __maybe_unused running_emulation = true;
 #else
-static bool running_emulation;
+static bool __maybe_unused running_emulation;
 #endif
 
+#ifdef CONFIG_PCI
 static const struct of_device_id ipa_pci_drv_match[] = {
 	{ .compatible = "qcom,ipa", },
 	{}
@@ -296,6 +297,8 @@ static struct pci_driver ipa_pci_driver = {
 	.shutdown = ipa_pci_shutdown,
 	.err_handler = &ipa_pci_err_handler
 };
+
+#endif /* CONFIG_PCI */
 
 static const struct of_device_id ipa_plat_drv_match[] = {
 	{ .compatible = "qcom,ipa", },
@@ -9968,12 +9971,15 @@ static int get_ipa_dts_pm_info(struct platform_device *pdev,
 	int result;
 	int i, j;
 
-	/* this interconnects entry must be presented */
+	/*
+	 * Curtana (atoll) has no interconnect providers yet (the ICC
+	 * stream is deferred); tolerate a missing interconnects entry
+	 * as zero ICC paths. The PM throughput thresholds below still
+	 * drive IPA clock scaling.
+	 */
 	if (!of_find_property(pdev->dev.of_node,
-			"interconnects", NULL)) {
-		IPAERR("No interconnect info\n");
-		return -EFAULT;
-	}
+				"interconnects", NULL))
+		ipa_drv_res->icc_num_paths = 0;
 
 	result = of_property_read_u32(pdev->dev.of_node,
 		"qcom,interconnect,num-cases",
@@ -11068,8 +11074,8 @@ static int ipa_smmu_uc_cb_probe(struct device *dev)
 	}
 
 	if (smmu_info.use_64_bit_dma_mask) {
-		if (dma_set_mask(dev, DMA_BIT_MASK(64)) ||
-			dma_set_coherent_mask(dev, DMA_BIT_MASK(64))) {
+		if (dma_set_mask(dev, ~0ULL) ||
+			dma_set_coherent_mask(dev, ~0ULL)) {
 			IPAERR("DMA set 64bit mask failed\n");
 			return -EOPNOTSUPP;
 		}
@@ -11200,8 +11206,8 @@ static int ipa_smmu_ap_cb_probe(struct device *dev)
 	}
 
 	if (smmu_info.use_64_bit_dma_mask) {
-		if (dma_set_mask(dev, DMA_BIT_MASK(64)) ||
-			dma_set_coherent_mask(dev, DMA_BIT_MASK(64))) {
+		if (dma_set_mask(dev, ~0ULL) ||
+			dma_set_coherent_mask(dev, ~0ULL)) {
 			IPAERR("DMA set 64bit mask failed\n");
 			return -EOPNOTSUPP;
 		}
@@ -11764,7 +11770,7 @@ int ipa3_plat_drv_probe(struct platform_device *pdev_p)
 		if (of_property_read_bool(pdev_p->dev.of_node,
 			"qcom,use-64-bit-dma-mask")) {
 			smmu_info.use_64_bit_dma_mask = true;
-			if (dma_set_mask_and_coherent(&pdev_p->dev, DMA_BIT_MASK(64))) {
+			if (dma_set_mask_and_coherent(&pdev_p->dev, ~0ULL)) {
 				IPAERR("DMA set 64bit mask failed\n");
 				return -EOPNOTSUPP;
 			}
@@ -11773,7 +11779,7 @@ int ipa3_plat_drv_probe(struct platform_device *pdev_p)
 	} else {
 		if (of_property_read_bool(pdev_p->dev.of_node,
 			"qcom,use-64-bit-dma-mask")) {
-			if (dma_set_mask_and_coherent(&pdev_p->dev, DMA_BIT_MASK(64))) {
+			if (dma_set_mask_and_coherent(&pdev_p->dev, ~0ULL)) {
 				IPAERR("DMA set 64bit mask failed\n");
 				return -EOPNOTSUPP;
 			}
@@ -12218,6 +12224,7 @@ void ipa_pc_qmp_enable(void)
  *            PCIe Version
  *************************************************************/
 
+#ifdef CONFIG_PCI
 int ipa3_pci_drv_probe(struct pci_dev *pci_dev, const struct pci_device_id *ent)
 {
 	int result;
@@ -12382,6 +12389,7 @@ int ipa3_pci_drv_probe(struct pci_dev *pci_dev, const struct pci_device_id *ent)
 
 	return result;
 }
+#endif /* CONFIG_PCI */
 
 /*
  * The following returns transport register memory location and
@@ -12424,10 +12432,12 @@ static int __init ipa_module_init(void)
 	}
 	mutex_init(&ipa3_ctx->lock);
 
+#ifdef CONFIG_PCI
 	if (running_emulation) {
 		/* Register as a PCI device driver */
 		return pci_register_driver(&ipa_pci_driver);
 	}
+#endif /* CONFIG_PCI */
 
 	register_pm_notifier(&ipa_pm_notifier);
 	/* Register as a platform device driver */
@@ -12437,8 +12447,10 @@ subsys_initcall(ipa_module_init);
 
 static void __exit ipa_module_exit(void)
 {
+#ifdef CONFIG_PCI
 	if (running_emulation)
 		pci_unregister_driver(&ipa_pci_driver);
+#endif /* CONFIG_PCI */
 	platform_driver_unregister(&ipa_plat_drv);
 	if(ipa3_ctx->hw_stats) {
 		kfree(ipa3_ctx->hw_stats);

@@ -173,6 +173,8 @@ do {\
 	(x < IPA_CLIENT_MAX && (x & 0x1) == 0)
 #define IPA_CLIENT_IS_CONS(x) \
 	(x < IPA_CLIENT_MAX && (x & 0x1) == 1)
+#define IPA_CLIENT_IS_LAN_or_WAN_CONS(x) \
+	(((x) == IPA_CLIENT_APPS_LAN_CONS) || ((x) == IPA_CLIENT_APPS_WAN_CONS))
 /*
  * The following macro does two things:
  *   1) It checks to see if client x is allocated, and

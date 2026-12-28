@@ -2325,6 +2325,12 @@ enum ipa_per_usb_enum_type_e {
  * @per_stats_smem_pa: Peripheral stats physical address to be passed to Q6
  * @per_stats_smem_va: Peripheral stats virtual address to update stats from Apps
  */
+/* rmnet notifier actions (ipa_rmnet_notifier_list_internal) */
+#define FREE_PAGE_TASK_SCHEDULED			1
+#define FREE_PAGE_TASK_SCHEDULED_LL		2
+#define BUFF_BELOW_LOW_THRESHOLD_FOR_LL_PIPE	3
+#define BUFF_ABOVE_HIGH_THRESHOLD_FOR_LL_PIPE	4
+
 struct ipa3_context {
 	bool coal_stopped;
 	struct ipa3_char_device_context cdev;

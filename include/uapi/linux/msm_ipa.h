@@ -520,10 +520,11 @@ enum ipa_client_type {
 	/* RESERVED CONS			            = 127, */
 
 	IPA_CLIENT_APPS_WAN_ETH_PROD            = 128,
+	IPA_CLIENT_APPS_LAN_COAL_CONS		= 129,
 	/* RESERVED CONS			            = 129, */
 };
 
-#define IPA_CLIENT_MAX (IPA_CLIENT_APPS_WAN_ETH_PROD + 1)
+#define IPA_CLIENT_MAX (IPA_CLIENT_APPS_LAN_COAL_CONS + 1)
 
 #define IPA_CLIENT_WLAN2_PROD IPA_CLIENT_A5_WLAN_AMPDU_PROD
 #define IPA_CLIENT_Q6_DL_NLO_DATA_PROD IPA_CLIENT_Q6_DL_NLO_DATA_PROD
@@ -578,6 +579,14 @@ enum ipa_client_type {
 
 #define IPA_CLIENT_IS_WAN_CONS(client) \
 	((client) == IPA_CLIENT_APPS_WAN_CONS || \
+	(client) == IPA_CLIENT_APPS_WAN_COAL_CONS)
+
+#define IPA_CLIENT_IS_LAN_CONS(client) \
+	((client) == IPA_CLIENT_APPS_LAN_CONS || \
+	(client) == IPA_CLIENT_APPS_LAN_COAL_CONS)
+
+#define IPA_CLIENT_IS_APPS_COAL_CONS(client) \
+	((client) == IPA_CLIENT_APPS_LAN_COAL_CONS || \
 	(client) == IPA_CLIENT_APPS_WAN_COAL_CONS)
 
 #define IPA_CLIENT_IS_LOW_LAT_CONS(client) \
@@ -1050,8 +1059,9 @@ enum ipa_hw_type {
 	IPA_HW_v5_0 = 21,
 	IPA_HW_v5_1 = 22,
 	IPA_HW_v5_2 = 23,
+	IPA_HW_v5_5 = 24,
 };
-#define IPA_HW_MAX (IPA_HW_v5_2 + 1)
+#define IPA_HW_MAX (IPA_HW_v5_5 + 1)
 
 #define IPA_HW_v4_0 IPA_HW_v4_0
 #define IPA_HW_v4_1 IPA_HW_v4_1
@@ -1063,6 +1073,7 @@ enum ipa_hw_type {
 #define IPA_HW_v5_0 IPA_HW_v5_0
 #define IPA_HW_v5_1 IPA_HW_v5_1
 #define IPA_HW_v5_2 IPA_HW_v5_2
+#define IPA_HW_v5_5 IPA_HW_v5_5
 
 /**
  * struct ipa_rule_attrib - attributes of a routing/filtering
@@ -2534,6 +2545,28 @@ struct ipa_ioc_nat_ipv6ct_table_alloc {
 };
 
 /**
+ * struct ipa_ioc_coal_evict_policy - coalescing eviction policy
+ * @coal_vp_thrshld:	Virtual pipe LRU threshold
+ * @coal_eviction_en:	Enable coalescing eviction
+ * @coal_vp_gran_sel:	Eviction timer granularity selector
+ * @coal_vp_udp_thrshld:	UDP coalescing LRU threshold
+ * @coal_vp_tcp_thrshld:	TCP coalescing LRU threshold
+ * @coal_vp_udp_thrshld_en:	Enable UDP threshold
+ * @coal_vp_tcp_thrshld_en:	Enable TCP threshold
+ * @coal_vp_tcp_num:	TCP coalescing number enable
+ */
+struct ipa_ioc_coal_evict_policy {
+	uint32_t coal_vp_thrshld;
+	uint8_t coal_eviction_en;
+	uint8_t coal_vp_gran_sel;
+	uint8_t coal_vp_udp_thrshld;
+	uint8_t coal_vp_tcp_thrshld;
+	uint8_t coal_vp_udp_thrshld_en;
+	uint8_t coal_vp_tcp_thrshld_en;
+	uint8_t coal_vp_tcp_num;
+};
+
+/**
  * struct ipa_ioc_v4_nat_init - nat table initialization parameters
  * @tbl_index: input parameter, index of the table
  * @ipv4_rules_offset: input parameter, ipv4 rules address offset
@@ -3792,6 +3825,20 @@ struct ipa_ioc_dscp_pcp_map_info {
 #define IPA_IOC_ADD_DEL_DSCP_PCP_MAPPING _IOWR(IPA_IOC_MAGIC, \
 				IPA_IOCTL_ADD_DEL_DSCP_PCP_MAPPING, \
 				struct ipa_ioc_dscp_pcp_map_info)
+
+#define IPA_IOCTL_SET_NAT_EXC_RT_TBL_IDX		97
+#define IPA_IOCTL_SET_CONN_TRACK_EXC_RT_TBL_IDX	98
+#define IPA_IOCTL_COAL_EVICT_POLICY			99
+
+#define IPA_IOC_SET_NAT_EXC_RT_TBL_IDX _IOWR(IPA_IOC_MAGIC, \
+				IPA_IOCTL_SET_NAT_EXC_RT_TBL_IDX, unsigned int)
+
+#define IPA_IOC_SET_CONN_TRACK_EXC_RT_TBL_IDX _IOWR(IPA_IOC_MAGIC, \
+				IPA_IOCTL_SET_CONN_TRACK_EXC_RT_TBL_IDX, unsigned int)
+
+#define IPA_IOC_COAL_EVICT_POLICY _IOWR(IPA_IOC_MAGIC, \
+				IPA_IOCTL_COAL_EVICT_POLICY, \
+				struct ipa_ioc_coal_evict_policy)
 
 /*
  * unique magic number of the Tethering bridge ioctls

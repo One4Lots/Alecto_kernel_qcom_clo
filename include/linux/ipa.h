@@ -146,6 +146,7 @@ enum hdr_total_len_or_pad_type {
  */
 struct ipa_ep_cfg_nat {
 	enum ipa_nat_en_type nat_en;
+	bool nat_exc_suppress;
 };
 
 /**
@@ -335,6 +336,7 @@ struct ipa_ep_cfg_aggr {
 	u32 aggr_time_limit;
 	u32 aggr_pkt_limit;
 	u32 aggr_hard_byte_limit_en;
+	bool aggr_coal_l2;
 	bool aggr_sw_eof_active;
 	u8 pulse_generator;
 	u8 scaled_time;
@@ -459,6 +461,7 @@ struct ipa_ep_cfg_cfg {
 	u8 cs_metadata_hdr_offset;
 	u8 gen_qmb_master_sel;
 	u8 tx_instance;
+	bool pipe_replicate_en;
 };
 
 /**
@@ -490,6 +493,26 @@ struct ipa_ep_cfg_metadata {
 struct ipa_ep_cfg_seq {
 	bool set_dynamic;
 	int seq_type;
+};
+
+/**
+ * struct ipa_ep_cfg_prod_cfg - production endpoint configuration
+ * @tx_instance:		TX instance number
+ * @tsp_enable:		Enable TSP (time slice protocol) processing
+ * @max_output_size_drop_enable:	Drop packets exceeding max_output_size
+ * @tsp_idx:		TSP instance index
+ * @max_output_size:	Maximum output size in units of 64 bytes
+ * @egress_tc_lowest:	Lowest egress traffic class
+ * @egress_tc_highest:	Highest egress traffic class
+ */
+struct ipa_ep_cfg_prod_cfg {
+	uint8_t tx_instance;
+	bool tsp_enable;
+	bool max_output_size_drop_enable;
+	uint8_t tsp_idx;
+	uint8_t max_output_size;
+	uint8_t egress_tc_lowest;
+	uint8_t egress_tc_highest;
 };
 
 /**
@@ -537,6 +560,7 @@ struct ipa_ep_cfg {
 	struct ipa_ep_cfg_metadata meta;
 	struct ipa_ep_cfg_seq seq;
 	struct ipa_ep_cfg_ulso ulso;
+	struct ipa_ep_cfg_prod_cfg prod_cfg;
 };
 
 /**
@@ -1762,7 +1786,7 @@ bool ipa_is_ready(void);
 void ipa_proxy_clk_vote(void);
 void ipa_proxy_clk_unvote(void);
 
-#ifdef CONFIG_DEEPSLEEP
+#if IS_ENABLED(CONFIG_DEEPSLEEP) || IS_ENABLED(CONFIG_HIBERNATION)
 int ipa_fmwk_deepsleep_entry_ipa(void);
 
 int ipa_fmwk_deepsleep_exit_ipa(void);

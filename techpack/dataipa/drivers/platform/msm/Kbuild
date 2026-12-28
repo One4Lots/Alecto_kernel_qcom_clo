@@ -74,6 +74,12 @@ LINUXINCLUDE    += -include $(srctree)/techpack/dataipa/config/dataipa_debug.h
 endif
 endif
 
+#MSM - Curtana (atoll, IPAv4.2), built into the kernel image
+ifeq ($(CONFIG_ARCH_QCOM_CURTANA), y)
+LINUXINCLUDE    += -include $(srctree)/techpack/dataipa/config/curtana-dataipa.h
+include $(srctree)/techpack/dataipa/config/curtana-dataipa.conf
+endif
+
 ifneq (,$(filter $(CONFIG_IPA3) $(CONFIG_GSI),y m))
 LINUXINCLUDE += -I$(DATAIPADRVTOP)/gsi
 LINUXINCLUDE += -I$(DATAIPADRVTOP)/gsi/gsihal
