@@ -8,10 +8,15 @@ endif
 
 # These are configurable via Kconfig for kernel-based builds
 # Need to explicitly configure for Android-based builds
-KDIR := $(TOP)/kernel/msm-5.4
+KDIR := $(srctree)
 
 ifeq ($(KERNEL_BUILD), 1)
 	AUDIO_ROOT := $(KDIR)/techpack/audio
+endif
+
+ifeq ($(CONFIG_ARCH_QCOM_CURTANA), y)
+	include $(AUDIO_ROOT)/config/konaauto.conf
+	INCS    +=  -include $(AUDIO_ROOT)/config/konaautoconf.h
 endif
 
 ifeq ($(TARGET_SUPPORT), sa410m)

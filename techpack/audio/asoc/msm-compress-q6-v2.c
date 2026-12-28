@@ -32,6 +32,7 @@
 #include <sound/compress_params.h>
 #include <sound/compress_offload.h>
 #include <sound/compress_driver.h>
+#include <trace/hooks/snd_compr.h>
 
 #include <dsp/msm_audio_ion.h>
 #include <dsp/apr_audio-v2.h>
@@ -1982,9 +1983,6 @@ static int msm_compr_playback_open(struct snd_compr_stream *cstream)
 	prtd->gapless_state.use_dsp_gapless_mode = pdata->use_dsp_gapless_mode;
 
 	pr_debug("%s: gapless mode %d", __func__, pdata->use_dsp_gapless_mode);
-
-	pr_debug("%s: Enable pause during drain", __func__);
-	snd_compr_use_pause_in_draining(cstream);
 
 	spin_lock_init(&prtd->lock);
 
@@ -5807,13 +5805,33 @@ static struct platform_driver msm_compr_driver = {
 	.remove = msm_compr_remove,
 };
 
+static void msm_compr_vh_use_pause_in_drain(void *data,
+						bool *use_pause_in_drain,
+						bool *leave_draining)
+{
+	/* CAF snd_compr_use_pause_in_draining() semantics: allow PAUSE
+	 * during DRAINING, but stay in the draining state.
+	 */
+	*use_pause_in_drain = true;
+	*leave_draining = false;
+}
+
 int __init msm_compress_dsp_init(void)
 {
+	int ret;
+
+	ret = register_trace_android_vh_snd_compr_use_pause_in_drain(
+			msm_compr_vh_use_pause_in_drain, NULL);
+	if (ret)
+		return ret;
+
 	return platform_driver_register(&msm_compr_driver);
 }
 
 void msm_compress_dsp_exit(void)
 {
+	unregister_trace_android_vh_snd_compr_use_pause_in_drain(
+		msm_compr_vh_use_pause_in_drain, NULL);
 	platform_driver_unregister(&msm_compr_driver);
 }
 

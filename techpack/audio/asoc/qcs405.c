@@ -10634,11 +10634,11 @@ static int msm_asoc_machine_probe(struct platform_device *pdev)
 	}
 
 	pdata->dmic_01_gpio_p = of_parse_phandle(pdev->dev.of_node,
-					"qcom,cdc-dmic01-gpios", 0);
+					"qcom,cdc-dmic01-pinctrl", 0);
 	pdata->dmic_23_gpio_p = of_parse_phandle(pdev->dev.of_node,
-					"qcom,cdc-dmic23-gpios", 0);
+					"qcom,cdc-dmic23-pinctrl", 0);
 	pdata->dmic_45_gpio_p = of_parse_phandle(pdev->dev.of_node,
-					"qcom,cdc-dmic45-gpios", 0);
+					"qcom,cdc-dmic45-pinctrl", 0);
 	pdata->dmic_67_gpio_p = of_parse_phandle(pdev->dev.of_node,
 					"qcom,cdc-dmic67-gpios", 0);
 	pdata->lineout_booster_gpio_p = of_parse_phandle(pdev->dev.of_node,
@@ -10649,7 +10649,7 @@ static int msm_asoc_machine_probe(struct platform_device *pdev)
 	pdata->mi2s_gpio_p[SEC_MI2S] = of_parse_phandle(pdev->dev.of_node,
 					"qcom,sec-mi2s-gpios", 0);
 	pdata->mi2s_gpio_p[TERT_MI2S] = of_parse_phandle(pdev->dev.of_node,
-					"qcom,tert-mi2s-gpios", 0);
+					"qcom,tert-mi2s-pinctrl", 0);
 	pdata->mi2s_gpio_p[QUAT_MI2S] = of_parse_phandle(pdev->dev.of_node,
 					"qcom,quat-mi2s-gpios", 0);
 	pdata->mi2s_gpio_p[QUIN_MI2S] = of_parse_phandle(pdev->dev.of_node,
