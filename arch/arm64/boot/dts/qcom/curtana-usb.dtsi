@@ -1,0 +1,122 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Copyright (c) 2026, One4Lots. All rights reserved.
+ *
+ * SM720G (curtana) primary USB port: DWC3 core with its QSCRATCH
+ * wrapper, QUSB2 HS PHY and the QMP USB3/DP combo PHY in USB3
+ * mode. Node forms follow the sc7180 nodes the in-tree dwc3-qcom,
+ * phy-qcom-qusb2 and phy-qcom-qmp drivers bind to; register
+ * windows, clocks and interrupt numbers are the stock atoll
+ * values. The stock tree's DT init-sequence tables, msm-bus
+ * vectors and USB BAM child have no consumer in the 5.10 drivers
+ * and are dropped; the apps SMMU stream for the DWC3 core lands
+ * with the IOMMU phase, as does the PMIC PDPHY extcon hookup.
+ */
+
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+
+&soc {
+	usb_1_hsphy: phy@88e3000 {
+		compatible = "qcom,curtana-qusb2-phy", "qcom,qusb2-v2-phy";
+		reg = <0 0x088e3000 0 0x400>;
+		#phy-cells = <0>;
+
+		clocks = <&clock_gcc GCC_USB_PHY_CFG_AHB2PHY_CLK>,
+			 <&clock_rpmh RPMH_CXO_CLK>;
+		clock-names = "cfg_ahb", "ref";
+
+		resets = <&clock_gcc GCC_QUSB2PHY_PRIM_BCR>;
+		reset-names = "phy_reset";
+
+		vdda-pll-supply = <&pm6150_l11>;
+		vdda-phy-dpdm-supply = <&pm6150_l17>;
+	};
+
+	usb_1_qmpphy: phy-wrapper@88e9000 {
+		compatible = "qcom,sc7180-qmp-usb3-phy";
+		reg = <0 0x088e9000 0 0x18c>,
+		      <0 0x088e8000 0 0x38>;
+		reg-names = "reg-base", "dp_com";
+		#clock-cells = <1>;
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges = <0x00000000 0x00000000 0x00000000 0xffffffff 0xffffffff>;
+
+		clocks = <&clock_gcc GCC_USB3_PRIM_PHY_AUX_CLK>,
+			 <&clock_gcc GCC_USB_PHY_CFG_AHB2PHY_CLK>,
+			 <&clock_gcc GCC_USB3_PRIM_CLKREF_CLK>,
+			 <&clock_gcc GCC_USB3_PRIM_PHY_COM_AUX_CLK>;
+		clock-names = "aux", "cfg_ahb", "ref", "com_aux";
+
+		resets = <&clock_gcc GCC_USB3_PHY_PRIM_BCR>,
+			 <&clock_gcc GCC_USB3_DP_PHY_PRIM_BCR>;
+		reset-names = "phy", "common";
+
+		usb_1_ssphy: phy@88e9200 {
+			reg = <0 0x088e9200 0 0x128>,
+			      <0 0x088e9400 0 0x200>,
+			      <0 0x088e9c00 0 0x218>,
+			      <0 0x088e9600 0 0x128>,
+			      <0 0x088e9800 0 0x200>,
+			      <0 0x088e9a00 0 0x18>;
+			#clock-cells = <0>;
+			#phy-cells = <0>;
+			clocks = <&clock_gcc GCC_USB3_PRIM_PHY_PIPE_CLK>;
+			clock-names = "pipe0";
+		};
+	};
+
+	usb_1: usb@a6f8800 {
+		compatible = "qcom,dwc3";
+		reg = <0 0x0a6f8800 0 0x400>;
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges = <0x00000000 0x00000000 0x00000000 0xffffffff 0xffffffff>;
+		dma-ranges = <0x00000000 0x00000000 0x00000000 0xffffffff 0xffffffff>;
+
+		clocks = <&clock_gcc GCC_CFG_NOC_USB3_PRIM_AXI_CLK>,
+			 <&clock_gcc GCC_USB30_PRIM_MASTER_CLK>,
+			 <&clock_gcc GCC_AGGRE_USB3_PRIM_AXI_CLK>,
+			 <&clock_gcc GCC_USB30_PRIM_MOCK_UTMI_CLK>,
+			 <&clock_gcc GCC_USB30_PRIM_SLEEP_CLK>,
+			 <&clock_gcc GCC_USB3_PRIM_CLKREF_CLK>;
+		clock-names = "cfg_noc", "core", "iface", "mock_utmi",
+			      "sleep", "xo";
+
+		assigned-clocks = <&clock_gcc GCC_USB30_PRIM_MOCK_UTMI_CLK>,
+				  <&clock_gcc GCC_USB30_PRIM_MASTER_CLK>;
+		assigned-clock-rates = <19200000>, <133333333>;
+
+		interrupts-extended = <&intc GIC_SPI 130 IRQ_TYPE_LEVEL_HIGH>,
+				      <&intc GIC_SPI 486 IRQ_TYPE_LEVEL_HIGH>,
+				      <&intc GIC_SPI 488 IRQ_TYPE_LEVEL_HIGH>,
+				      <&intc GIC_SPI 489 IRQ_TYPE_LEVEL_HIGH>;
+		interrupt-names = "hs_phy_irq", "ss_phy_irq",
+				  "dm_hs_phy_irq", "dp_hs_phy_irq";
+
+		power-domains = <&clock_gcc USB30_PRIM_GDSC>;
+
+		resets = <&clock_gcc GCC_USB30_PRIM_BCR>;
+		reset-names = "core_reset";
+
+		usb_1_dwc3: dwc3@a600000 {
+			compatible = "snps,dwc3";
+			reg = <0 0x0a600000 0 0xe000>;
+			interrupts = <GIC_SPI 133 IRQ_TYPE_LEVEL_HIGH>;
+
+			snps,disable-clk-gating;
+			snps,dis_u2_susphy_quirk;
+			snps,dis_enblslpm_quirk;
+			snps,has-lpm-erratum;
+			snps,hird-threshold = /bits/ 8 <0x10>;
+			snps,usb3_lpm_capable;
+
+			phys = <&usb_1_hsphy>, <&usb_1_ssphy>;
+			phy-names = "usb2-phy", "usb3-phy";
+
+			tx-fifo-resize;
+			maximum-speed = "super-speed";
+			dr_mode = "otg";
+		};
+	};
+};

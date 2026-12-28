@@ -1,0 +1,345 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Copyright (c) 2026, One4Lots. All rights reserved.
+ *
+ * SM720G (curtana) remote processors and their SMP2P channels: modem
+ * (MPSS), ADSP (LPASS) and CDSP. Node forms follow the in-tree
+ * qcom_q6v5_pas driver; addresses, interrupt numbers, SMEM ids and
+ * SMP2P entry names are taken from the stock atoll device tree.
+ * Power is voted through RPMH regulators (no rpmhpd description
+ * exists for this platform yet); the modem load_state domain is
+ * provided by the AOSS QMP block. FastRPC context banks carry no
+ * iommus yet: the apps SMMU node lands with the IOMMU phase.
+ */
+
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+#include <dt-bindings/power/qcom-aoss-qmp.h>
+#include <dt-bindings/regulator/qcom,rpmh-regulator-levels.h>
+
+&soc {
+	aoss_qmp: qmp@c300000 {
+		compatible = "qcom,curtana-aoss-qmp";
+		reg = <0 0x0c300000 0 0x100000>;
+		interrupts = <GIC_SPI 389 IRQ_TYPE_EDGE_RISING>;
+		mboxes = <&apcs_glb 0>;
+
+		#power-domain-cells = <1>;
+	};
+
+	smp2p-modem {
+		compatible = "qcom,smp2p";
+		qcom,smem = <435>, <428>;
+
+		interrupts = <GIC_SPI 451 IRQ_TYPE_EDGE_RISING>;
+
+		mboxes = <&apcs_glb 14>;
+
+		qcom,local-pid = <0>;
+		qcom,remote-pid = <1>;
+
+		modem_smp2p_out: master-kernel {
+			qcom,entry-name = "master-kernel";
+			#qcom,smem-state-cells = <1>;
+		};
+
+		modem_smp2p_in: slave-kernel {
+			qcom,entry-name = "slave-kernel";
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		smp2p_ipa_1_out: qcom,smp2p-ipa-1-out {
+			qcom,entry-name = "ipa";
+			#qcom,smem-state-cells = <1>;
+		};
+
+		smp2p_ipa_1_in: qcom,smp2p-ipa-1-in {
+			qcom,entry-name = "ipa";
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		smp2p_wlan_1_in: qcom,smp2p-wlan-1-in {
+			qcom,entry-name = "wlan";
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+	};
+
+	smp2p-adsp {
+		compatible = "qcom,smp2p";
+		qcom,smem = <443>, <429>;
+
+		interrupts = <GIC_SPI 158 IRQ_TYPE_EDGE_RISING>;
+
+		mboxes = <&apcs_glb 10>;
+
+		qcom,local-pid = <0>;
+		qcom,remote-pid = <2>;
+
+		adsp_smp2p_out: master-kernel {
+			qcom,entry-name = "master-kernel";
+			#qcom,smem-state-cells = <1>;
+		};
+
+		adsp_smp2p_in: slave-kernel {
+			qcom,entry-name = "slave-kernel";
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		smp2p_rdbg2_out: qcom,smp2p-rdbg2-out {
+			qcom,entry-name = "rdbg";
+			#qcom,smem-state-cells = <1>;
+		};
+
+		smp2p_rdbg2_in: qcom,smp2p-rdbg2-in {
+			qcom,entry-name = "rdbg";
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		sleepstate_smp2p_out: sleepstate-out {
+			qcom,entry-name = "sleepstate";
+			#qcom,smem-state-cells = <1>;
+		};
+
+		sleepstate_smp2p_in: qcom,sleepstate-in {
+			qcom,entry-name = "sleepstate_see";
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+	};
+
+	smp2p_sleepstate: qcom,smp2p_sleepstate {
+		compatible = "qcom,smp2p-sleepstate";
+		qcom,smem-states = <&sleepstate_smp2p_out 0>;
+		interrupt-parent = <&sleepstate_smp2p_in>;
+		interrupts = <0 0>;
+		interrupt-names = "smp2p-sleepstate-in";
+	};
+
+	smp2p-cdsp {
+		compatible = "qcom,smp2p";
+		qcom,smem = <94>, <432>;
+
+		interrupts = <GIC_SPI 576 IRQ_TYPE_EDGE_RISING>;
+
+		mboxes = <&apcs_glb 6>;
+
+		qcom,local-pid = <0>;
+		qcom,remote-pid = <5>;
+
+		cdsp_smp2p_out: master-kernel {
+			qcom,entry-name = "master-kernel";
+			#qcom,smem-state-cells = <1>;
+		};
+
+		cdsp_smp2p_in: slave-kernel {
+			qcom,entry-name = "slave-kernel";
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		smp2p_rdbg5_out: qcom,smp2p-rdbg5-out {
+			qcom,entry-name = "rdbg";
+			#qcom,smem-state-cells = <1>;
+		};
+
+		smp2p_rdbg5_in: qcom,smp2p-rdbg5-in {
+			qcom,entry-name = "rdbg";
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+	};
+
+	remoteproc_mpss: remoteproc@4080000 {
+		compatible = "qcom,curtana-mpss-pas";
+		reg = <0 0x04080000 0 0x100>;
+
+		interrupts-extended =
+			<&intc GIC_SPI 266 IRQ_TYPE_EDGE_RISING>,
+			<&modem_smp2p_in 0 IRQ_TYPE_EDGE_RISING>,
+			<&modem_smp2p_in 1 IRQ_TYPE_EDGE_RISING>,
+			<&modem_smp2p_in 2 IRQ_TYPE_EDGE_RISING>,
+			<&modem_smp2p_in 3 IRQ_TYPE_EDGE_RISING>,
+			<&modem_smp2p_in 7 IRQ_TYPE_EDGE_RISING>;
+		interrupt-names = "wdog", "fatal", "ready", "handover",
+				  "stop-ack", "shutdown-ack";
+
+		clocks = <&clock_rpmh RPMH_CXO_CLK>;
+		clock-names = "xo";
+
+		vdd_cx-supply = <&VDD_CX_LEVEL>;
+		vdd_mss-supply = <&VDD_MSS_LEVEL>;
+		reg-names = "vdd_cx", "vdd_mss";
+		vdd_cx-uV-uA = <RPMH_REGULATOR_LEVEL_TURBO 100000>;
+		vdd_mss-uV-uA = <RPMH_REGULATOR_LEVEL_TURBO 100000>;
+
+		power-domains = <&aoss_qmp AOSS_QMP_LS_MODEM>;
+		power-domain-names = "load_state";
+
+		qcom,qmp = <&aoss_qmp>;
+		memory-region = <&pil_modem_mem>;
+		qcom,smem-states = <&modem_smp2p_out 0>;
+		qcom,smem-state-names = "stop";
+
+		mpss_glink: glink-edge {
+			interrupts = <GIC_SPI 449 IRQ_TYPE_EDGE_RISING>;
+			label = "modem";
+			qcom,remote-pid = <1>;
+			mboxes = <&apcs_glb 12>;
+			mbox-names = "mpss_smem";
+		};
+	};
+
+	remoteproc_adsp: remoteproc@62400000 {
+		compatible = "qcom,curtana-adsp-pas";
+		reg = <0 0x62400000 0 0x100>;
+
+		interrupts-extended =
+			<&intc GIC_SPI 162 IRQ_TYPE_EDGE_RISING>,
+			<&adsp_smp2p_in 0 IRQ_TYPE_EDGE_RISING>,
+			<&adsp_smp2p_in 1 IRQ_TYPE_EDGE_RISING>,
+			<&adsp_smp2p_in 2 IRQ_TYPE_EDGE_RISING>,
+			<&adsp_smp2p_in 3 IRQ_TYPE_EDGE_RISING>;
+		interrupt-names = "wdog", "fatal", "ready", "handover",
+				  "stop-ack";
+
+		clocks = <&clock_rpmh RPMH_CXO_CLK>;
+		clock-names = "xo";
+
+		vdd_lpi_cx-supply = <&L8A_LEVEL>;
+		vdd_lpi_mx-supply = <&L7A_LEVEL>;
+		reg-names = "vdd_lpi_cx", "vdd_lpi_mx";
+		vdd_lpi_cx-uV-uA = <RPMH_REGULATOR_LEVEL_TURBO 0>;
+		vdd_lpi_mx-uV-uA = <RPMH_REGULATOR_LEVEL_TURBO 0>;
+
+		qcom,qmp = <&aoss_qmp>;
+		memory-region = <&pil_adsp_mem>;
+		qcom,smem-states = <&adsp_smp2p_out 0>;
+		qcom,smem-state-names = "stop";
+
+		adsp_glink: glink-edge {
+			interrupts = <GIC_SPI 156 IRQ_TYPE_EDGE_RISING>;
+			label = "adsp";
+			qcom,remote-pid = <2>;
+			mboxes = <&apcs_glb 8>;
+			mbox-names = "adsp_smem";
+
+			fastrpc_adsp: qcom,fastrpc {
+				compatible = "qcom,fastrpc";
+				label = "adsp";
+				qcom,glink-channels =
+					"fastrpcglink-apps-dsp";
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				cb@1 {
+					compatible = "qcom,fastrpc-compute-cb";
+					reg = <1>;
+				};
+
+				cb@2 {
+					compatible = "qcom,fastrpc-compute-cb";
+					reg = <2>;
+				};
+
+				cb@3 {
+					compatible = "qcom,fastrpc-compute-cb";
+					reg = <3>;
+				};
+			};
+		};
+	};
+
+	remoteproc_cdsp: remoteproc@8300000 {
+		compatible = "qcom,curtana-cdsp-pas";
+		reg = <0 0x08300000 0 0x100000>;
+
+		interrupts-extended =
+			<&intc GIC_SPI 578 IRQ_TYPE_EDGE_RISING>,
+			<&cdsp_smp2p_in 0 IRQ_TYPE_EDGE_RISING>,
+			<&cdsp_smp2p_in 1 IRQ_TYPE_EDGE_RISING>,
+			<&cdsp_smp2p_in 2 IRQ_TYPE_EDGE_RISING>,
+			<&cdsp_smp2p_in 3 IRQ_TYPE_EDGE_RISING>;
+		interrupt-names = "wdog", "fatal", "ready", "handover",
+				  "stop-ack";
+
+		clocks = <&clock_rpmh RPMH_CXO_CLK>;
+		clock-names = "xo";
+
+		vdd_cx-supply = <&VDD_CX_LEVEL>;
+		vdd_mx-supply = <&VDD_MX_LEVEL>;
+		reg-names = "vdd_cx", "vdd_mx";
+		vdd_cx-uV-uA = <RPMH_REGULATOR_LEVEL_TURBO 100000>;
+		vdd_mx-uV-uA = <RPMH_REGULATOR_LEVEL_TURBO 100000>;
+
+		qcom,qmp = <&aoss_qmp>;
+		memory-region = <&pil_cdsp_mem>;
+		qcom,smem-states = <&cdsp_smp2p_out 0>;
+		qcom,smem-state-names = "stop";
+
+		cdsp_glink: glink-edge {
+			interrupts = <GIC_SPI 574 IRQ_TYPE_EDGE_RISING>;
+			label = "cdsp";
+			qcom,remote-pid = <5>;
+			mboxes = <&apcs_glb 4>;
+			mbox-names = "cdsp_smem";
+
+			fastrpc_cdsp: qcom,fastrpc {
+				compatible = "qcom,fastrpc";
+				label = "cdsp";
+				qcom,glink-channels =
+					"fastrpcglink-apps-dsp";
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				cb@1 {
+					compatible = "qcom,fastrpc-compute-cb";
+					reg = <1>;
+				};
+
+				cb@2 {
+					compatible = "qcom,fastrpc-compute-cb";
+					reg = <2>;
+				};
+
+				cb@3 {
+					compatible = "qcom,fastrpc-compute-cb";
+					reg = <3>;
+				};
+
+				cb@4 {
+					compatible = "qcom,fastrpc-compute-cb";
+					reg = <4>;
+				};
+
+				cb@5 {
+					compatible = "qcom,fastrpc-compute-cb";
+					reg = <5>;
+				};
+
+				cb@6 {
+					compatible = "qcom,fastrpc-compute-cb";
+					reg = <6>;
+				};
+
+				cb@7 {
+					compatible = "qcom,fastrpc-compute-cb";
+					reg = <7>;
+				};
+
+				cb@8 {
+					compatible = "qcom,fastrpc-compute-cb";
+					reg = <8>;
+				};
+
+				cb@9 {
+					compatible = "qcom,fastrpc-compute-cb";
+					reg = <9>;
+				};
+			};
+		};
+	};
+};

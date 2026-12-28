@@ -159,4 +159,6 @@
 #define GCC_USB3PHY_PHY_SEC_BCR					9
 #define GCC_USB_PHY_CFG_AHB2PHY_BCR				10
 
+#define USB30_PRIM_GDSC					0
+
 #endif
