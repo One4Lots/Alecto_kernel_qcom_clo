@@ -314,4 +314,15 @@ extern s64 cpuidle_governor_latency_req(unsigned int cpu);
 #define CPU_PM_CPU_IDLE_ENTER_RETENTION_PARAM(low_level_idle_enter, idx, state)	\
 	__CPU_PM_CPU_IDLE_ENTER(low_level_idle_enter, idx, state, 1)
 
+struct notifier_block;
+
+enum idle_event {
+	IDLE_START,
+	IDLE_END,
+};
+
+int idle_notifier_register(struct notifier_block *nb);
+void idle_notifier_unregister(struct notifier_block *nb);
+int idle_notifier_call_chain(unsigned long val);
+
 #endif /* _LINUX_CPUIDLE_H */

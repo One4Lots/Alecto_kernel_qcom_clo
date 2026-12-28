@@ -531,6 +531,8 @@ static int qcom_pdc_probe(struct platform_device *pdev)
 }
 
 static const struct of_device_id qcom_pdc_match_table[] = {
+	{ .compatible = "qcom,curtana-pdc" },
+	{ .compatible = "qcom,pdc-atoll" },
 	{ .compatible = "qcom,pdc" },
 	{}
 };

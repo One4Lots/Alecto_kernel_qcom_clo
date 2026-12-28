@@ -192,6 +192,23 @@ int cpuidle_enter_s2idle(struct cpuidle_driver *drv, struct cpuidle_device *dev)
 }
 #endif /* CONFIG_SUSPEND */
 
+static ATOMIC_NOTIFIER_HEAD(idle_notifier_list);
+
+int idle_notifier_register(struct notifier_block *nb)
+{
+	return atomic_notifier_chain_register(&idle_notifier_list, nb);
+}
+
+void idle_notifier_unregister(struct notifier_block *nb)
+{
+	atomic_notifier_chain_unregister(&idle_notifier_list, nb);
+}
+
+int idle_notifier_call_chain(unsigned long val)
+{
+	return atomic_notifier_call_chain(&idle_notifier_list, val, NULL);
+}
+
 /**
  * cpuidle_enter_state - enter the state and update stats
  * @dev: cpuidle device for this cpu
@@ -246,7 +263,9 @@ int cpuidle_enter_state(struct cpuidle_device *dev, struct cpuidle_driver *drv,
 	stop_critical_timings();
 	if (!(target_state->flags & CPUIDLE_FLAG_RCU_IDLE))
 		rcu_idle_enter();
+	idle_notifier_call_chain(IDLE_START);
 	entered_state = target_state->enter(dev, drv, index);
+	idle_notifier_call_chain(IDLE_END);
 	if (!(target_state->flags & CPUIDLE_FLAG_RCU_IDLE))
 		rcu_idle_exit();
 	start_critical_timings();

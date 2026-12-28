@@ -5,7 +5,12 @@
 #define __QCOM_CLK_DEBUG_H__
 
 #include <linux/platform_device.h>
+#include <linux/clk-provider.h>
 #include "../clk.h"
+
+/* CAF downstream flag: clock is measurable via the debug mux.
+ * Stored in clk flags; 5.10 clk-provider.h has no such bit. */
+#define CLK_IS_MEASURE	BIT(15)
 
 /**
  * struct mux_regmap_names - Structure of mux regmap mapping
