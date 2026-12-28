@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Copyright (c) 2026, One4Lots. All rights reserved.
+ *
+ * SM720G (curtana) APSS watchdog, IMEM dump-table glue and the
+ * memory-dump regions. The watchdog node follows the sc7180 form:
+ * the in-tree qcom-wdt driver binds the "qcom,kpss-wdt" fallback.
+ * Dump region sizes are the big-core cache sizes already carried
+ * by the CPU nodes in curtana.dtsi; ids are from
+ * include/soc/qcom/memory_dump.h (MSM_DUMP_DATA_L1_INST_CACHE,
+ * MSM_DUMP_DATA_L1_DATA_CACHE, MSM_DUMP_DATA_L2_CACHE).
+ */
+
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+
+&soc {
+	sleep_clk: sleep-clk {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <32768>;
+	};
+
+	watchdog: watchdog@17c10000 {
+		compatible = "qcom,curtana-wdt", "qcom,kpss-wdt";
+		reg = <0 0x17c10000 0 0x1000>;
+		clocks = <&sleep_clk>;
+	};
+
+	qcom,msm-imem@146aa000 {
+		compatible = "qcom,msm-imem";
+		reg = <0x146aa000 0x1000>;
+		ranges = <0x0 0x146aa000 0x1000>;
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		mem_dump_table@10 {
+			compatible = "qcom,msm-imem-mem_dump_table";
+			reg = <0x10 8>;
+		};
+	};
+
+	qcom,mem-dump {
+		compatible = "qcom,mem-dump";
+
+		l1-icache {
+			qcom,dump-size = <0x22000>;
+			qcom,dump-id = <0x60>;
+		};
+
+		l1-dcache {
+			qcom,dump-size = <0x12000>;
+			qcom,dump-id = <0x80>;
+		};
+
+		l2-cache {
+			qcom,dump-size = <0x48000>;
+			qcom,dump-id = <0xc0>;
+		};
+	};
+};
