@@ -288,7 +288,7 @@ static unsigned long to_mbps_zone(struct hwmon_node *node, unsigned long mbps)
 		if (node->mbps_zones[i] >= mbps)
 			return node->mbps_zones[i];
 
-	return node->hw->df->max_freq;
+	return node->hw->df->scaling_max_freq;
 }
 
 #define MIN_MBPS	500UL
@@ -617,7 +617,7 @@ static int gov_start(struct devfreq *df)
 	}
 
 	mutex_lock(&df->lock);
-	df->min_freq = df->max_freq;
+	df->scaling_min_freq = df->scaling_max_freq;
 	update_devfreq(df);
 	mutex_unlock(&df->lock);
 

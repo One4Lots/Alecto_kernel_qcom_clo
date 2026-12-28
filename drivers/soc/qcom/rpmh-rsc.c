@@ -1448,6 +1448,7 @@ static const struct dev_pm_ops rpmh_rsc_dev_pm_ops = {
 
 static const struct of_device_id rpmh_drv_match[] = {
 	{ .compatible = "qcom,rpmh-rsc", },
+	{ .compatible = "qcom,tcs-drv", },
 	{ }
 };
 MODULE_DEVICE_TABLE(of, rpmh_drv_match);

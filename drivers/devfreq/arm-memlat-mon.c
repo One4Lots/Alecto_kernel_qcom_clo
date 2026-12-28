@@ -19,6 +19,7 @@
 #include <linux/slab.h>
 #include <linux/irq.h>
 #include <linux/cpu_pm.h>
+#include <linux/cpuidle.h>
 #include <linux/cpu.h>
 #include <linux/of_fdt.h>
 #include "governor.h"

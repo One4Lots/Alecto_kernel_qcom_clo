@@ -3,15 +3,31 @@
  * Copyright (c) 2026, One4Lots. All rights reserved.
  *
  * Device tree for the Xiaomi Redmi Note 9 Pro India (curtana).
- * Placeholder root node; the full SoC and board description lands
- * with the curtana.dtsi chain.
  */
 
 /dts-v1/;
+
+#include "curtana.dtsi"
+#include "curtana-regulator.dtsi"
+#include "curtana-pinctrl.dtsi"
+#include "curtana-gdsc.dtsi"
 
 / {
 	model = "Xiaomi Redmi Note 9 Pro India (curtana)";
 	compatible = "xiaomi,curtana", "qcom,curtana";
 	qcom,msm-id = <443 0x0>;
 	qcom,board-id = <0x20022 1>;
+
+	memory {
+		device_type = "memory";
+		reg = <0 0x80000000 0 0x80000000>;
+	};
+
+	chosen {
+		bootargs = "rcupdate.rcu_expedited=1 rcu_nocbs=0-7 quiet noirqdebug";
+	};
+
+	aliases {
+		serial0 = &qupv3_se8_2uart;
+	};
 };

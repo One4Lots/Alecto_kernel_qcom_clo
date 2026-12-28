@@ -201,6 +201,17 @@ config ARCH_QCOM
 	help
 	  This enables support for the ARMv8 based Qualcomm chipsets.
 
+config ARCH_QCOM_CURTANA
+	bool "Qualcomm SM720G / Redmi Note 9 Pro India (curtana) platform support"
+	depends on ARCH_QCOM
+	select QCOM_SMEM
+	help
+	  This enables support for the curtana platform based on the
+	  Qualcomm SM720G powering the Redmi Note 9 Pro India (curtana)
+	  device. Every curtana-specific driver and device tree in this
+	  tree is gated by this symbol: with it off, none of the curtana
+	  platform exists in the build.
+
 config ARCH_LAHAINA
 	bool "Enable Support for Qualcomm Technologies, Inc. LAHAINA"
 	depends on ARCH_QCOM
