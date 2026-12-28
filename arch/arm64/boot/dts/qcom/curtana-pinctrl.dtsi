@@ -1088,6 +1088,46 @@
 			};
 		};
 
+		/* Haptic chip reset/interrupt, from cust-atoll-pinctrl-overlay */
+		msm_gpio_52: msm_gpio_52 {
+			mux {
+				pins = "gpio52";
+				function = "gpio";
+			};
+			config {
+				pins = "gpio52";
+				drive-strength = <2>;
+				bias-disable;
+				output-low;
+			};
+		};
+
+		msm_gpio_52_output_high: msm_gpio_52_output_high {
+			mux {
+				pins = "gpio52";
+				function = "gpio";
+			};
+			config {
+				pins = "gpio52";
+				drive-strength = <2>;
+				bias-disable;
+				output-high;
+			};
+		};
+
+		msm_gpio_26: msm_gpio_26 {
+			mux {
+				pins = "gpio26";
+				function = "gpio";
+			};
+			config {
+				pins = "gpio26";
+				drive-strength = <2>;
+				bias-pull-up;
+				input-enable;
+			};
+		};
+
 		wcd_reset_active: wcd_reset_active {
 			mux {
 				pins = "gpio58";

@@ -1,0 +1,189 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * QUPv3 wrap0 SE4 I2C bus and the haptic motor driver chip at
+ * 0x5A, from the downstream cust-atoll-idp.dtsi (included by the
+ * curtana overlay). The node carries both the Awinic AW8624 and
+ * TI DRV2624 property sets: curtana populates AW8624 (awinic
+ * compatible first, matching the donor node; the AW8624 driver
+ * validates the chip ID at probe). Reset is tlmm52 and the
+ * interrupt is tlmm26, per the donor curtana pinctrl overlay
+ * (see curtana-pinctrl.dtsi msm_gpio_52/msm_gpio_26 states);
+ * gpio52's base-IDP spkr_2_sd_n state is unused on curtana,
+ * whose speaker is the mono TAS2562 (reset on gpio51).
+ *
+ * SE4 I2C follows the SE9 pattern from curtana-audio.dtsi
+ * (geni i2c without DMA props in this tree).
+ */
+
+#include <dt-bindings/clock/qcom,gcc-curtana.h>
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+&qupv3_0_wrap {
+	qupv3_se4_i2c: i2c@890000 {
+		compatible = "qcom,i2c-geni";
+		reg = <0 0x00890000 0 0x4000>;
+		interrupts = <GIC_SPI 605 IRQ_TYPE_LEVEL_HIGH>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		clock-names = "se-clk", "m-ahb", "s-ahb";
+		clocks = <&clock_gcc GCC_QUPV3_WRAP0_S4_CLK>,
+			 <&clock_gcc GCC_QUPV3_WRAP_0_M_AHB_CLK>,
+			 <&clock_gcc GCC_QUPV3_WRAP_0_S_AHB_CLK>;
+		pinctrl-names = "default", "sleep";
+		pinctrl-0 = <&qupv3_se4_i2c_active>;
+		pinctrl-1 = <&qupv3_se4_i2c_sleep>;
+		qcom,wrapper-core = <&qupv3_0_wrap>;
+		status = "ok";
+
+		aw8624_haptic@5a {
+			status = "ok";
+			compatible = "awinic,aw8624_haptic", "ti,drv2624";
+			reg = <0x5A>;
+			reset-gpio = <&tlmm 52 0>;
+			irq-gpio = <&tlmm 26 0>;
+			vib_mode = <0>; /* 0: RAM mode 1:CONT mode*/
+			vib_f0_pre = < 2050 >;
+			vib_f0_cali_percen = < 7 >;
+			vib_cont_drv_lev = < 100 >;
+			vib_cont_drv_lvl_ov = < 105 >;
+			vib_cont_td = < 0xF06C >;
+			vib_cont_zc_thr = < 0x08F8 >;
+			vib_cont_num_brk = < 3 >;
+			vib_f0_coeff = < 260 >; /*Don't modify it*/
+			vib_f0_trace_parameter = < 9 3 1 31 >;
+			vib_bemf_config = < 0x10 0x08 0x23 0xf8 >;
+			vib_sw_brake = < 0x2c >;
+			vib_tset = < 0x11 >;
+			vib_func_parameter1 = < 1 >;
+			vib_r_spare = < 0x68 >;
+			vib_effect_id_boundary = < 10 >;
+			vib_gain_flag = < 1 >;
+			vib_effect_max = < 170 >;
+			vib_trig_config = < 0 1 0 1 2
+					0 1 0 1 2
+					0 1 0 1 2 >;
+			vib_bst_vol_default = < 0x1b >;
+			vib_bst_vol_ram = < 0x1b >;
+			vib_bst_vol_rtp = < 0x16 >;
+			vib_rtp_time = < 20 20 20 20 20 20 20 20 20000 15000
+					 15000 20000 25000 15000 30000 25000 20000 20000 20000 20000
+					 20000 20000 20000 20000 20000 20000 20000 20000 20000 20000
+					 20000 20000 20000 20000 20000 20000 20000 20000 20000 20000
+					 20000 20000 20000 20000 20000 20000 20000 20000 20000 20000
+					 20000 20000 20000 20000 20000 20000 20000 20000 20000 20000
+					 20000 20000 20000 20000 20000 20000 20000 20000 20000 20000
+					 20000 20000 20000 20000 20000 20000 20000 20000 20000 20000
+					 20000 20000 20000 20000 20000 20000 20000 20000 20000 20000
+					 20000 20000 20000 20000 20000 20000 20000 20000 20000 20000
+					 20000 20000 20000 20000 20000 20000 20000 20000 20000 20000
+					 20000 20000 20000 20000 20000 20000 20000 20000 20000 20000
+					 20000 20000 20000 20000 20000 20000 20000 20000 20000 20000
+					 20000 20000 20000 20000 20000 20000 20000 20000 20000 20000
+					 20000 20000 20000 20000 20000 20000 20000 20000 20000 20000
+					 20000 20000 20000 20000 20000 20000 20000 20000 20000 20000
+					 20000 20000 20000 20000 20000 20000 20000 20000 20000 20000
+					 20000 20000 20000 20000 20000 >;
+			pinctrl-names = "aw8624_reset_reset","aw8624_reset_active","aw8624_interrupt_active";
+			pinctrl-0 = <&msm_gpio_52>;
+			pinctrl-1 = <&msm_gpio_52_output_high>;
+			pinctrl-2 = <&msm_gpio_26>;
+	
+			ti,reset-gpio = <&tlmm 52 0>;
+			ti,irq-gpio = <&tlmm 26 0>;
+			ti,smart-loop = <1>; /* 0-closeloop, 1-openloop*/
+			ti,actuator = <1>; /* 0-ERM, 1-LRA */
+			ti,rated-voltage = <2500>; /*1800mv*/
+			ti,odclamp-voltage = <4000>; /*3000mv*/
+			ti,lra-frequency = <205>; /* DON'T Care if ERM */
+			wf_0 {
+				/*CLICK*/
+				qcom,effect-id = <0>;
+				qcom,wf-vmax-mv = <3600>;
+				qcom,wf-pattern = [3e 3e];
+				qcom,wf-brake-pattern = [02 01 00 00];
+				qcom,wf-play-rate-us = <40000>;
+			};
+			wf_1 {
+				/*DOUBLE CLICK*/
+				qcom,effect-id = <1>;
+				qcom,wf-vmax-mv = <3600>;
+				qcom,wf-pattern = [7e 3e];
+				qcom,wf-brake-pattern = [03 01 00 00];
+				qcom,wf-play-rate-us = <40000>;
+			};
+			wf_2 {
+				/*TICK*/
+				qcom,effect-id = <2>;
+				qcom,wf-vmax-mv = <3600>;
+				qcom,wf-pattern = [7e 3e];
+				qcom,wf-brake-pattern = [02 01 00 00];
+				qcom,wf-play-rate-us = <40000>;
+			};
+			wf_3 {
+				/*THUD*/
+				qcom,effect-id = <3>;
+				qcom,wf-vmax-mv = <3600>;
+				qcom,wf-pattern = [3e 3e];
+				qcom,wf-brake-pattern = [02 01 00 00];
+				qcom,wf-play-rate-us = <30000>;
+			};
+			wf_4 {
+				/*POP*/
+				qcom,effect-id = <4>;
+				qcom,wf-vmax-mv = <3600>;
+				qcom,wf-pattern = [3e 3e];
+				qcom,wf-brake-pattern = [02 01 00 00];
+				qcom,wf-play-rate-us = <30000>;
+			};
+			wf_5 {
+				/*HEAVY CLICK*/
+				qcom,effect-id = <5>;
+				qcom,wf-vmax-mv = <3600>;
+				qcom,wf-pattern = [7e 7e 7e];
+				qcom,wf-brake-pattern = [03 03 01 00];
+				qcom,wf-play-rate-us = <40000>;
+			};
+			wf_6 {
+				/*CLICK*/
+				qcom,effect-id = <6>;
+				qcom,wf-vmax-mv = <3600>;
+				qcom,wf-pattern = [3e 3e];
+				qcom,wf-brake-pattern = [02 01 00 00];
+				qcom,wf-play-rate-us = <25000>;
+			};
+			wf_7 {
+				/*DOUBLE CLICK*/
+				qcom,effect-id = <7>;
+				qcom,wf-vmax-mv = <3600>;
+				qcom,wf-pattern = [7e 3e];
+				qcom,wf-brake-pattern = [03 01 00 00];
+				qcom,wf-play-rate-us = <25000>;
+			};
+			wf_8 {
+				/*TICK*/
+				qcom,effect-id = <8>;
+				qcom,wf-vmax-mv = <3600>;
+				qcom,wf-pattern = [7e 3e];
+				qcom,wf-brake-pattern = [02 01 00 00];
+				qcom,wf-play-rate-us = <35000>;
+			};
+			wf_9 {
+				/*THUD*/
+				qcom,effect-id = <9>;
+				qcom,wf-vmax-mv = <3600>;
+				qcom,wf-pattern = [3e 3e];
+				qcom,wf-brake-pattern = [02 01 00 00];
+				qcom,wf-play-rate-us = <15000>;
+			};
+			wf_10 {
+				/*POP*/
+				qcom,effect-id = <10>;
+				qcom,wf-vmax-mv = <3600>;
+				qcom,wf-pattern = [3e 3e];
+				qcom,wf-brake-pattern = [02 01 00 00];
+				qcom,wf-play-rate-us = <15000>;
+			};
+		};
+	};
+};
