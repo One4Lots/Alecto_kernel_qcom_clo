@@ -26,6 +26,7 @@ enum ipa_wdi_version {
 	IPA_WDI_1,
 	IPA_WDI_2,
 	IPA_WDI_3,
+	IPA_WDI_3_V2,
 	IPA_WDI_VER_MAX
 };
 
@@ -177,6 +178,7 @@ struct ipa_wdi_pipe_setup_info {
 	u16 pkt_offset;
 
 	u32  desc_format_template[IPA_HW_WDI3_MAX_ER_DESC_SIZE];
+	u32  rx_bank_id;
 };
 
 /**
@@ -216,6 +218,7 @@ struct ipa_wdi_pipe_setup_info_smmu {
 	u16 pkt_offset;
 
 	u32  desc_format_template[IPA_HW_WDI3_MAX_ER_DESC_SIZE];
+	u32  rx_bank_id;
 };
 
 /**

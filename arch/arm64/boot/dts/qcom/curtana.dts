@@ -26,6 +26,7 @@
 #include "curtana-audio.dtsi"
 #include "curtana-charger.dtsi"
 #include "curtana-wlan-bt.dtsi"
+#include "curtana-ipa.dtsi"
 
 / {
 	model = "Xiaomi Redmi Note 9 Pro India (curtana)";
