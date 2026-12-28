@@ -110,7 +110,7 @@ static irqreturn_t fts_irq_handler(int irq, void *data);
 static int fts_ts_probe_delayed(struct fts_ts_data *fts_data);
 static int fts_ts_enable_reg(struct fts_ts_data *ts_data, bool enable);
 
-static void fts_ts_register_for_panel_events(struct device_node *dp,
+static void __maybe_unused fts_ts_register_for_panel_events(struct device_node *dp,
 					struct fts_ts_data *ts_data)
 {
 	const char *touch_type;
@@ -2916,8 +2916,10 @@ static int fts_ts_probe_entry(struct fts_ts_data *ts_data)
 	if (ts_data->ts_workqueue)
 		INIT_WORK(&ts_data->resume_work, fts_resume_work);
 
+#ifdef CONFIG_FTS_TRUSTED_TOUCH
 	if (!strcmp(fts_data->touch_environment, "pvm"))
 		fts_ts_register_for_panel_events(ts_data->dev->of_node, ts_data);
+#endif
 #elif defined(CONFIG_FB)
 	if (ts_data->ts_workqueue) {
 		INIT_WORK(&ts_data->resume_work, fts_resume_work);
@@ -3274,6 +3276,7 @@ static const struct i2c_device_id fts_ts_i2c_id[] = {
 };
 static const struct of_device_id fts_dt_match[] = {
 	{.compatible = "focaltech,fts_ts", },
+	{.compatible = "focaltech,fts", },
 	{},
 };
 MODULE_DEVICE_TABLE(of, fts_dt_match);
