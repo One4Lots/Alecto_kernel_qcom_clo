@@ -1128,6 +1128,45 @@
 			};
 		};
 
+		/* Fingerprint reset/IRQ, from cust-atoll-pinctrl-overlay */
+		msm_gpio_91: msm_gpio_91 {
+			mux {
+				pins = "gpio91";
+				function = "gpio";
+			};
+			config {
+				pins = "gpio91";
+				drive-strength = <2>;
+				bias-disable;
+				output-low;
+			};
+		};
+
+		msm_gpio_91_output_high: msm_gpio_91_output_high {
+			mux {
+				pins = "gpio91";
+				function = "gpio";
+			};
+			config {
+				pins = "gpio91";
+				drive-strength = <2>;
+				bias-disable;
+				output-high;
+			};
+		};
+
+		msm_gpio_90: msm_gpio_90 {
+			mux {
+				pins = "gpio90";
+				function = "gpio";
+			};
+			config {
+				pins = "gpio90";
+				drive-strength = <2>;
+				bias-pull-down;
+			};
+		};
+
 		wcd_reset_active: wcd_reset_active {
 			mux {
 				pins = "gpio58";

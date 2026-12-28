@@ -814,6 +814,11 @@ void __init __weak arch_call_rest_init(void)
 	rest_init();
 }
 
+/* Fingerprint sensor selection (1 = FPC, 2 = Goodix), from
+ * the androidboot.fpsensor bootloader cmdline in start_kernel.
+ */
+int fpsensor = 1;
+
 asmlinkage __visible void __init __no_sanitize_address start_kernel(void)
 {
 	char *command_line;
@@ -848,6 +853,10 @@ asmlinkage __visible void __init __no_sanitize_address start_kernel(void)
 	page_alloc_init();
 
 	pr_notice("Kernel command line: %s\n", saved_command_line);
+
+	if (!strstr(saved_command_line, "androidboot.fpsensor=fpc"))
+		fpsensor = 2; /* Goodix fingerprint */
+
 	/* parameters may set static keys */
 	jump_label_init();
 	parse_early_param();

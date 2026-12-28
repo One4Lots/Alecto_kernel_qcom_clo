@@ -331,6 +331,11 @@ static inline int remove_memory(int nid, u64 start, u64 size)
 	return -EBUSY;
 }
 
+static inline int remove_memory_subsection(int nid, u64 start, u64 size)
+{
+	return -EBUSY;
+}
+
 static inline void __remove_memory(int nid, u64 start, u64 size) {}
 #endif /* CONFIG_MEMORY_HOTREMOVE */
 
@@ -364,5 +369,12 @@ extern struct page *sparse_decode_mem_map(unsigned long coded_mem_map,
 extern struct zone *zone_for_pfn_range(int online_type, int nid,
 		unsigned long start_pfn, unsigned long nr_pages);
 #endif /* CONFIG_MEMORY_HOTPLUG */
+
+#ifndef CONFIG_MEMORY_HOTPLUG
+static inline int add_memory_subsection(int nid, u64 start, u64 size)
+{
+	return -EINVAL;
+}
+#endif /* !CONFIG_MEMORY_HOTPLUG */
 
 #endif /* __LINUX_MEMORY_HOTPLUG_H */

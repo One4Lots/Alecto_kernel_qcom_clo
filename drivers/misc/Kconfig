@@ -466,6 +466,7 @@ config PVPANIC
 
 config QSEECOM
         tristate "QTI Secure Execution Communicator driver"
+        select QCOM_MEM_BUF_DEV
         help
           Provides a communication interface between userspace and
           QTI Secure Execution Environment (QSEE) using Secure Channel

@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Fingerprint sensor platform nodes, from the downstream
+ * cust-atoll-idp.dtsi. Curtana is dual-sourced: Goodix GF3208
+ * and FPC1020 share IRQ (tlmm90) and reset (tlmm91) pins; the
+ * bootloader passes androidboot.fpsensor=fpc on FPC units and
+ * init/main.c selects which driver registers (fpsensor 1=FPC,
+ * 2=Goodix). Both kernel drivers are control-plane only
+ * (GPIO/IRQ/power); SPI transfers run in the TEE (goodixfp /
+ * fpctzapp apps in firmware_mnt) via QSEECOM.
+ */
+
+&soc {
+	goodix_fp {
+		compatible = "goodix,fingerprint";
+		interrupt-parent = <&tlmm>;
+		interrupt = <90 0x0>;
+		vcc_spi-supply = <&pm6150_l7_level>;
+		vcc_ana-supply = <&pm6150_l7_level>;
+		vdd_io-supply = <&pm6150_l7_level>;
+		fp-gpio-irq = <&tlmm 90 0x00>;
+		fp-gpio-reset = <&tlmm 91 0x00>;
+		status = "okay";
+	};
+
+	fpc1020 {
+		status = "ok";
+		compatible = "fpc,fpc1020";
+		interrupt-parent = <&tlmm>;
+		interrupts = <90 0x0>;
+		fpc,gpio_rst = <&tlmm 91 0x0>;
+		fpc,gpio_irq = <&tlmm 90 0x0>;
+		vcc_spi-supply = <&pm6150_l10>;
+		vdd_io-supply = <&pm6150_l10>;
+		vdd_ana-supply = <&pm6150_l10>;
+
+		pinctrl-names = "fpc1020_reset_reset",
+				"fpc1020_reset_active",
+				"fpc1020_irq_active";
+
+		pinctrl-0 = <&msm_gpio_91>;
+		pinctrl-1 = <&msm_gpio_91_output_high>;
+		pinctrl-2 = <&msm_gpio_90>;
+	};
+};
