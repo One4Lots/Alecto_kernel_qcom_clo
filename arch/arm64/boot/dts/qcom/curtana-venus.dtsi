@@ -17,8 +17,10 @@
  * - no interconnects: there is no atoll ICC provider in
  *   this tree yet; the driver tolerates absent paths
  *   (icc_set_bw(NULL) is a no-op)
- * - firmware is requested as qcom/venus-5.4/venus.mdt and
- *   loaded into pil_video_mem by the driver itself
+ * - firmware is requested as venus.mdt (curtana-specific
+ *   venus_resources in core.c; stock firmware is flat in
+ *   /vendor/firmware, matching the downstream PIL "venus"
+ *   name) and loaded into pil_video_mem by the driver itself
  */
 
 #include <dt-bindings/clock/qcom,videocc-curtana.h>
@@ -27,7 +29,7 @@
 
 &soc {
 	venus: video-codec@aa00000 {
-		compatible = "qcom,sc7180-venus";
+		compatible = "qcom,curtana-venus", "qcom,sc7180-venus";
 		reg = <0xaa00000 0x200000>;
 		interrupts = <GIC_SPI 174 IRQ_TYPE_LEVEL_HIGH>;
 
