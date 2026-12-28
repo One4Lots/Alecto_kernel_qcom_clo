@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Copyright (c) 2026, One4Lots. All rights reserved.
+ *
+ * Device tree for the Xiaomi Redmi Note 9 Pro India (curtana).
+ * Placeholder root node; the full SoC and board description lands
+ * with the curtana.dtsi chain.
+ */
+
+/dts-v1/;
+
+/ {
+	model = "Xiaomi Redmi Note 9 Pro India (curtana)";
+	compatible = "xiaomi,curtana", "qcom,curtana";
+	qcom,msm-id = <443 0x0>;
+	qcom,board-id = <0x20022 1>;
+};

@@ -37,7 +37,7 @@ subdir-ym := $(sort $(subdir-y) $(subdir-m) \
 			$(patsubst %/,%, $(filter %/, $(obj-y) $(obj-m))))
 
 # Handle objects in subdirs:
-# - If we encounter foo/ in $(obj-y), replace it by foo/built-in.a and
+# - If we encounter foo/ in $(obj-y), replace it by foo/built-in.o and
 #   foo/modules.order
 # - If we encounter foo/ in $(obj-m), replace it by foo/modules.order
 #
@@ -51,7 +51,7 @@ obj-m := $(filter-out %/, $(obj-m))
 endif
 
 ifdef need-builtin
-obj-y		:= $(patsubst %/, %/built-in.a, $(obj-y))
+obj-y		:= $(patsubst %/, %/built-in.o, $(obj-y))
 else
 obj-y		:= $(filter-out %/, $(obj-y))
 endif
@@ -70,7 +70,7 @@ multi-used-m := $(call multi-search,$(obj-m),-objs -y -m)
 multi-used   := $(multi-used-y) $(multi-used-m)
 
 # Replace multi-part objects by their individual parts,
-# including built-in.a from subdirectories
+# including built-in.o from subdirectories
 # Recursively search for real files. For backwards compatibility,
 # foo-y may contain foo.o bar.o . foo.o in this context is a real object, and
 # shouldn't be recursed into.
@@ -395,6 +395,17 @@ $(obj)/%.dtbo: $(src)/%.dtso $(DTC) FORCE
 	$(call if_changed_dep,dtc)
 
 dtc-tmp = $(subst $(comma),_,$(dot-target).dts.tmp)
+
+# mkdtimg
+#----------------------------------------------------------------------------
+quiet_cmd_mkdtimg = DTBOIMG $@
+cmd_mkdtimg = python3 $(srctree)/scripts/dtc/mkdtboimg.py create $@ --page_size=4096 $(filter-out FORCE,$^)
+
+# cat
+# ---------------------------------------------------------------------------
+# Concatentate multiple files together
+quiet_cmd_cat = CAT     $@
+cmd_cat = (cat $(filter-out FORCE,$^) > $@) || (rm -f $@; false)
 
 # Bzip2
 # ---------------------------------------------------------------------------

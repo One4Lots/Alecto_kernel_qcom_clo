@@ -168,13 +168,13 @@ more details, with real examples.
 	configuration.
 
 	Kbuild compiles all the $(obj-y) files.  It then calls
-	"$(AR) rcSTP" to merge these files into one built-in.a file.
+	"$(AR) rcSTP" to merge these files into one built-in.o file.
 	This is a thin archive without a symbol table. It will be later
 	linked into vmlinux by scripts/link-vmlinux.sh
 
 	The order of files in $(obj-y) is significant.  Duplicates in
 	the lists are allowed: the first instance will be linked into
-	built-in.a and succeeding instances will be ignored.
+	built-in.o and succeeding instances will be ignored.
 
 	Link order is significant, because certain functions
 	(module_init() / __initcall) will be called during boot in the
@@ -243,7 +243,7 @@ more details, with real examples.
 	Note: Of course, when you are building objects into the kernel,
 	the syntax above will also work. So, if you have CONFIG_EXT2_FS=y,
 	kbuild will build an ext2.o file for you out of the individual
-	parts and then link this into built-in.a, as you would expect.
+	parts and then link this into built-in.o, as you would expect.
 
 3.4 Objects which export symbols
 --------------------------------
@@ -255,7 +255,7 @@ more details, with real examples.
 ------------------------------
 
 	Objects listed with obj-* are used for modules, or
-	combined in a built-in.a for that specific directory.
+	combined in a built-in.o for that specific directory.
 	There is also the possibility to list objects that will
 	be included in a library, lib.a.
 	All objects listed with lib-y are combined in a single
@@ -267,7 +267,7 @@ more details, with real examples.
 
 	Note that the same kbuild makefile may list files to be built-in
 	and to be part of a library. Therefore the same directory
-	may contain both a built-in.a and a lib.a file.
+	may contain both a built-in.o and a lib.a file.
 
 	Example::
 
@@ -309,7 +309,7 @@ more details, with real examples.
 	the directory into vmlinux.
 
 	When Kbuild descends into the directory with 'y', all built-in objects
-	from that directory are combined into the built-in.a, which will be
+	from that directory are combined into the built-in.o, which will be
 	eventually linked into vmlinux.
 
 	When Kbuild descends into the directory with 'm', in contrast, nothing
@@ -1166,7 +1166,7 @@ When kbuild executes, the following steps are followed (roughly):
 
 	    $(libs-y) lists directories where a lib.a archive can be located.
 
-	    The rest list directories where a built-in.a object file can be
+	    The rest list directories where a built-in.o object file can be
 	    located.
 
 	    $(init-y) objects will be located after $(head-y).
@@ -1263,7 +1263,7 @@ When kbuild executes, the following steps are followed (roughly):
 		extra-y := head.o init_task.o
 
 	In this example, extra-y is used to list object files that
-	shall be built, but shall not be linked as part of built-in.a.
+	shall be built, but shall not be linked as part of built-in.o.
 
 7.7 Commands useful for building a boot image
 ---------------------------------------------
