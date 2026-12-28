@@ -22,6 +22,7 @@
 #include <linux/of.h>
 #include <linux/of_address.h>
 #include <linux/of_reserved_mem.h>
+#include <linux/of_platform.h>
 #include "internal.h"
 
 #define RAMOOPS_KERNMSG_HDR "===="
@@ -971,12 +972,21 @@ static int __init ramoops_init(void)
 
 	ramoops_register_dummy();
 	ret = platform_driver_register(&ramoops_driver);
-	if (ret != 0)
+	if (ret != 0) {
 		ramoops_unregister_dummy();
+	} else {
+		struct device_node *np;
+
+		np = of_find_node_by_path("/reserved-memory/ramoops");
+		if (np) {
+			of_platform_device_create(np, NULL, NULL);
+			of_node_put(np);
+		}
+	}
 
 	return ret;
 }
-postcore_initcall(ramoops_init);
+early_initcall(ramoops_init);
 
 static void __exit ramoops_exit(void)
 {

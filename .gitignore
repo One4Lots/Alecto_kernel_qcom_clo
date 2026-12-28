@@ -162,3 +162,6 @@ arch/arm/boot/dts/vendor
 
 # Documentation toolchain
 sphinx_*/
+
+# out-of-tree build output (the tree's default KBUILD_OUTPUT)
+out/
