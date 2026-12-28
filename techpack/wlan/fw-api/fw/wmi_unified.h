@@ -35786,6 +35786,18 @@ typedef enum {
      */
     WMI_ROAM_PARAM_ROAM_HO_DELAY_RUNTIME_CONFIG = 4,
 
+    /* Roam param to enable/disable full scan channel optimization */
+    WMI_ROAM_PARAM_ROAM_CONTROL_FULL_SCAN_CHANNEL_OPTIMIZATION = 5,
+
+    /* Roam param to enable/disable scanning of 6 GHz PSC channels */
+    WMI_ROAM_PARAM_ROAM_CONTROL_FULL_SCAN_6GHZ_PSC_ONLY_WITH_RNR = 6,
+
+    /* Flag to tell whether MCC is disallowed in sta+sta roam case */
+     WMI_ROAM_PARAM_ROAM_MCC_DISALLOW = 7,
+
+    /* Roam param to provide additional RSSI Boost for 6 GHz Candidate AP */
+    WMI_ROAM_PARAM_ROAM_RSSI_BOOST_FOR_6GHZ_CAND_AP = 8,
+
 
     /*=== END ROAM_PARAM_PROTOTYPE SECTION ===*/
 } WMI_ROAM_PARAM;
