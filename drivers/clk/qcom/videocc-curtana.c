@@ -24,6 +24,7 @@
 #include "clk-branch.h"
 #include "clk-rcg.h"
 #include "clk-regmap.h"
+#include "gdsc.h"
 #include "vdd-level.h"
 
 #define F(f, s, h, m, n) { (f), (s), (2 * (h) - 1), (m), (n) }
@@ -243,6 +244,28 @@ static struct clk_branch video_cc_xo_clk = {
 	},
 };
 
+static struct gdsc venus_gdsc = {
+	.gdscr = 0x814,
+	.pd = {
+		.name = "venus_gdsc",
+	},
+	.pwrsts = PWRSTS_OFF_ON,
+};
+
+static struct gdsc vcodec0_gdsc = {
+	.gdscr = 0x874,
+	.pd = {
+		.name = "vcodec0_gdsc",
+	},
+	.flags = HW_CTRL,
+	.pwrsts = PWRSTS_OFF_ON,
+};
+
+static struct gdsc *video_cc_curtana_gdscs[] = {
+	[VENUS_GDSC] = &venus_gdsc,
+	[VCODEC0_GDSC] = &vcodec0_gdsc,
+};
+
 static struct clk_regmap *video_cc_curtana_clocks[] = {
 	[VIDEO_CC_VCODEC0_AXI_CLK] = &video_cc_vcodec0_axi_clk.clkr,
 	[VIDEO_CC_VCODEC0_CORE_CLK] = &video_cc_vcodec0_core_clk.clkr,
@@ -266,6 +289,8 @@ static const struct qcom_cc_desc video_cc_curtana_desc = {
 	.config = &video_cc_curtana_regmap_config,
 	.clks = video_cc_curtana_clocks,
 	.num_clks = ARRAY_SIZE(video_cc_curtana_clocks),
+	.gdscs = video_cc_curtana_gdscs,
+	.num_gdscs = ARRAY_SIZE(video_cc_curtana_gdscs),
 
 	.clk_regulators = video_cc_curtana_regulators,
 	.num_clk_regulators = ARRAY_SIZE(video_cc_curtana_regulators),
