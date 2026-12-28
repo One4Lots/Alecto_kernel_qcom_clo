@@ -266,7 +266,7 @@ static int msm_cdc_pinctrl_probe(struct platform_device *pdev)
 	}
 
 	/* skip setting to sleep state for LPI_TLMM GPIOs */
-	if (!of_property_read_bool(pdev->dev.of_node, "qcom,lpi-gpios")) {
+	if (!of_property_read_bool(pdev->dev.of_node, "qcom,lpi-pinctrl")) {
 		/* Set pinctrl state to aud_sleep by default */
 		ret = pinctrl_select_state(gpio_data->pinctrl,
 					   gpio_data->pinctrl_sleep);

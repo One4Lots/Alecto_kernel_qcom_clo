@@ -14,7 +14,13 @@
 #include <linux/list.h>
 #include <linux/dma-mapping.h>
 #include <linux/dma-buf.h>
-#include <linux/dma-buf-map.h>
+/* 5.10 lacks <linux/dma-buf-map.h> (added upstream in 5.17); local
+ * compat with the upstream struct definition.
+ */
+struct dma_buf_map {
+	void *vaddr;
+	bool is_iomem;
+};
 #include <linux/dma-heap.h>
 #include <linux/platform_device.h>
 #include <linux/of_device.h>
@@ -242,12 +248,14 @@ static int msm_audio_ion_map_kernel(struct dma_buf *dma_buf,
 		goto exit;
 	}
 
-	rc = dma_buf_vmap(dma_buf, dma_vmap);
-	if (rc) {
+	dma_vmap->vaddr = dma_buf_vmap(dma_buf);
+	if (!dma_vmap->vaddr) {
 		pr_err("%s: kernel mapping of dma_buf failed\n",
 		       __func__);
+		rc = -ENOMEM;
 		goto exit;
 	}
+	dma_vmap->is_iomem = false;
 
 	/*
 	 * TBD: remove the below section once new API
@@ -296,7 +304,7 @@ static int msm_audio_ion_unmap_kernel(struct dma_buf *dma_buf)
 		goto err;
 	}
 
-	dma_buf_vunmap(dma_buf, dma_vmap);
+	dma_buf_vunmap(dma_buf, dma_vmap->vaddr);
 
 	rc = dma_buf_end_cpu_access(dma_buf, DMA_BIDIRECTIONAL);
 	if (rc) {

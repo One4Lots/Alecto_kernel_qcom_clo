@@ -3449,7 +3449,7 @@ static int tx_macro_probe(struct platform_device *pdev)
 		}
 	}
 	tx_priv->tx_swr_gpio_p = of_parse_phandle(pdev->dev.of_node,
-					"qcom,tx-swr-gpios", 0);
+					"qcom,tx-swr-pinctrl", 0);
 	if (!tx_priv->tx_swr_gpio_p && is_used_tx_swr_gpio) {
 		dev_err(&pdev->dev, "%s: swr_gpios handle not provided!\n",
 			__func__);
