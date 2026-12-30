@@ -22,7 +22,7 @@
 };
 
 &soc {
-	mdss: mdss@ae00000 {
+	mdss_mdp: mdss: mdss@ae00000 {
 		compatible = "qcom,curtana-mdss";
 		reg = <0x0ae00000 0x1000>;
 		reg-names = "mdss";
@@ -105,7 +105,7 @@
 			};
 		};
 
-		dsi0: dsi@ae94000 {
+		mdss_dsi0: dsi0: dsi@ae94000 {
 			compatible = "qcom,mdss-dsi-ctrl";
 			reg = <0 0x0ae94000 0 0x400>;
 			reg-names = "dsi_ctrl";
@@ -185,7 +185,7 @@
 			};
 		};
 
-		dsi_phy0: dsi-phy@ae94400 {
+		mdss_dsi_phy0: dsi_phy0: dsi-phy@ae94400 {
 			compatible = "qcom,dsi-phy-10nm";
 			reg = <0 0x0ae94400 0 0x200>,
 			      <0 0x0ae94600 0 0x280>,
@@ -201,5 +201,31 @@
 
 			vdds-supply = <&S3A_LEVEL>;
 		};
+	};
+
+	/*
+	 * ABL LibUfdt compatibility: the stock dtbo overlay references these
+	 * labels. Keep disabled placeholder nodes so ufdt_apply_overlay can
+	 * resolve every fixup symbol even with the stock dtbo partition.
+	 * No compatible: inert under our own stub dtbo.
+	 */
+	mdss_dsi0_pll: qcom,mdss_dsi_pll@ae94a00 {
+		reg = <0xae94a00 0x1e0>;
+		status = "disabled";
+	};
+
+	mdss_dp_pll: qcom,mdss_dp_pll@ae90000 {
+		reg = <0x88ea000 0x200>;
+		status = "disabled";
+	};
+
+	sde_rscc: qcom,sde_rscc@af20000 {
+		reg = <0xaf20000 0x3c50>, <0xaf30000 0x3fd4>;
+		status = "disabled";
+	};
+
+	sde_dp: qcom,dp_display@ae90000 {
+		reg = <0xae90000 0x200>;
+		status = "disabled";
 	};
 };

@@ -38,7 +38,7 @@
 			#thermal-sensor-cells = <0>;
 		};
 
-		pm6150_adc: adc@3100 {
+		pm6150_vadc: pm6150_adc: adc@3100 {
 			compatible = "qcom,spmi-adc5";
 			reg = <0x3100>;
 			interrupts = <0x0 0x31 0x0 IRQ_TYPE_EDGE_RISING>;
@@ -192,7 +192,7 @@
 			#thermal-sensor-cells = <0>;
 		};
 
-		pm6150_gpio: gpios@c000 {
+		pm6150_gpios: pm6150_gpio: gpios@c000 {
 			compatible = "qcom,pm6150-gpio", "qcom,spmi-gpio";
 			reg = <0xc000>;
 			gpio-controller;
