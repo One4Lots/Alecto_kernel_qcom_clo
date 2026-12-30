@@ -1211,14 +1211,6 @@
 		src-clock-name = "lrme_clk_src";
 		status = "ok";
 	};
-	refgen: refgen-regulator@88e7000 {
-		compatible = "qcom,refgen-regulator";
-		reg = <0x88e7000 0x60>;
-		regulator-name = "refgen";
-		regulator-enable-ramp-delay = <5>;
-		proxy-supply = <&refgen>;
-		qcom,proxy-consumer-enable;
-	};
 	apps_smmu: apps-smmu@0x15000000 {
 		compatible = "qcom,qsmmu-v500";
 		reg = <0x15000000 0x100000>,

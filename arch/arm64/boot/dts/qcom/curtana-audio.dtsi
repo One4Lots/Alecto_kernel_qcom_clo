@@ -97,20 +97,8 @@
 				compatible = "qcom,bolero-clk-rsc-mngr";
 			};
 
-			tx_macro: tx-macro@62620000 {
-				swr2: tx_swr_master {
-				};
-			};
 
-			rx_macro: rx-macro@62600000 {
-				swr1: rx_swr_master {
-				};
-			};
 
-			wsa_macro: wsa-macro@62640000 {
-				swr0: wsa_swr_master {
-				};
-			};
 		};
 	};
 };
@@ -235,7 +223,6 @@
 #include <dt-bindings/sound/qcom,bolero-clk-rsc.h>
 
 &bolero {
-	qcom,num-macros = <4>;
 	bolero-clk-rsc-mngr {
 		compatible = "qcom,bolero-clk-rsc-mngr";
 		qcom,fs-gen-sequence = <0x3000 0x1>, <0x3004 0x1>, <0x3080 0x2>;
@@ -959,7 +946,7 @@
 	lpi_tlmm: lpi_pinctrl@627C0000 {
 		compatible = "qcom,lpi-pinctrl";
 		reg = <0x627C0000 0x0>;
-		qcom,num-pins = <15>;
+		qcom,gpios-count = <15>;
 		gpio-controller;
 		#gpio-cells = <2>;
 		qcom,slew-reg = <0x6295A000 0x0>;
