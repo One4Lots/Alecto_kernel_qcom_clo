@@ -29,6 +29,7 @@
 #include "curtana-ipa.dtsi"
 #include "curtana-haptics.dtsi"
 #include "curtana-fingerprint.dtsi"
+#include "curtana-thermal.dtsi"
 
 / {
 	model = "Xiaomi Redmi Note 9 Pro India (curtana)";
