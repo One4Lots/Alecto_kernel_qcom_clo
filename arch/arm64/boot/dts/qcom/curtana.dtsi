@@ -881,6 +881,23 @@
 };
 
 &soc {
+	gpio_keys: gpio-keys {
+		compatible = "gpio-keys";
+		label = "gpio-keys";
+		pinctrl-names = "default";
+		pinctrl-0 = <&key_vol_up_default>;
+
+		vol_up {
+			label = "volume_up";
+			gpios = <&pm6150l_gpio 2 GPIO_ACTIVE_HIGH>;
+			linux,input-type = <1>;
+			linux,code = <115>;
+			linux,can-disable;
+			debounce-interval = <15>;
+			gpio-key,wakeup;
+		};
+	};
+
 	qupv3_se8_2uart: serial@a88000 {
 		compatible = "qcom,geni-uart";
 		reg = <0xa88000 0x4000>;
