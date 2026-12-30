@@ -38,6 +38,12 @@
 		label = "wled";
 		default-brightness = <4095>;
 		max-brightness = <4095>;
+		qcom,fs-current-limit = <25000>;
+		qcom,en-cabc;
+		qcom,cabc-sel = <1>;
+		qcom,ovp = <22000>;
+		qcom,string-cfg = <7>;
+		status = "okay";
 	};
 		flash_led: qcom,leds@d300 {
 			compatible = "qcom,pm6150l-flash-led-v2";
@@ -154,6 +160,19 @@
 				qcom,led-name = "led:switch_2";
 				qcom,led-mask = <3>;
 				qcom,default-led-trigger = "switch2_trigger";
+			};
+
+			qcom,flashlight {
+				label = "flash";
+				qcom,led-name = "flashlight";
+				qcom,max-current = <750>;
+				qcom,default-led-trigger = "flashlight_trigger";
+				qcom,id = <3>;
+				qcom,current-ma = <500>;
+				qcom,duration-ms = <1280>;
+				qcom,ires-ua = <12500>;
+				qcom,hdrm-voltage-mv = <325>;
+				qcom,hdrm-vol-hi-lo-win-mv = <100>;
 			};
 		};
 };
