@@ -977,10 +977,22 @@ static int __init ramoops_init(void)
 	} else {
 		struct device_node *np;
 
-		np = of_find_node_by_path("/reserved-memory/ramoops");
+		np = of_find_node_by_path("/reserved-memory");
 		if (np) {
-			of_platform_device_create(np, NULL, NULL);
+			struct device_node *child;
+
+			for_each_child_of_node(np, child) {
+				if (of_device_is_compatible(child, "ramoops")) {
+					of_platform_device_create(child, NULL, NULL);
+					pr_info("ramoops: created platform device from %pOF\n",
+						child);
+					of_node_put(child);
+					break;
+				}
+			}
 			of_node_put(np);
+		} else {
+			pr_err("ramoops: /reserved-memory node not found\n");
 		}
 	}
 
