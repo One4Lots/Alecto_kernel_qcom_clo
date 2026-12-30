@@ -174,8 +174,8 @@
 				backlight = <&pm6150l_wled>;
 				reset-gpios = <&pm6150l_gpio 3 GPIO_ACTIVE_HIGH>;
 				vddio-supply = <&pm6150_l18>;
-				lab-supply = <&pm6150l_lab>;
-				ibb-supply = <&pm6150l_ibb>;
+				lab-supply = <&lcdb_ldo_vreg>;
+				ibb-supply = <&lcdb_ncp_vreg>;
 
 				port {
 					panel_in: endpoint {

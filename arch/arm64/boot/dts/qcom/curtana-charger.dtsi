@@ -253,12 +253,24 @@
 			#address-cells = <1>;
 			#size-cells = <1>;
 
-			qcom,vbatt-cutoff-mv = <3200>;
-			qcom,vbatt-low-mv = <3300>;
+			qcom,vbatt-cutoff-mv = <3400>;
+			qcom,vbatt-low-mv = <3500>;
 			qcom,vbatt-low-cold-mv = <3700>;
-			qcom,vbatt-empty-mv = <3000>;
-			qcom,vbatt-empty-cold-mv = <3000>;
+			qcom,vbatt-empty-mv = <3100>;
+			qcom,vbatt-empty-cold-mv = <3100>;
 			qcom,s3-entry-fifo-length = <2>;
+			qcom,s3-entry-ibat-ua = <25000>;
+			qcom,s3-exit-ibat-ua = <45000>;
+
+			qcom,battery-data = <&mtp_batterydata>;
+			qcom,qg-iterm-ma = <350>;
+			qcom,tcss-enable;
+			qcom,bass-enable;
+			qcom,qg-ext-sns;
+			qcom,qg-fast-chg-config;
+			qcom,hold-soc-while-full;
+			qcom,linearize-soc;
+			qcom,cl-feedback-on;
 
 			qcom,pmic-revid = <&pm6150_revid>;
 			io-channels = <&pm6150_adc ADC5_BAT_THERM_100K_PU>,
@@ -291,8 +303,41 @@
 &pm6150_charger {
 	qcom,fv-max-uv = <4480000>;
 	qcom,fcc-max-ua = <3600000>;
-	qcom,thermal-mitigation = <3600000 3300000 3000000 2500000 2000000 1500000 1000000 800000 500000 100000>;
+	qcom,thermal-mitigation = <3600000 3300000 3000000 2500000
+				   2000000 1500000 1000000 800000 500000 100000>;
 	mi,support-ffc;
+
+	io-channels = <&pm6150_adc ADC5_USB_IN_V_16>,
+		      <&pm6150_adc ADC5_USB_IN_I>,
+		      <&pm6150_adc ADC5_CHG_TEMP>,
+		      <&pm6150_adc ADC5_DIE_TEMP>,
+		      <&pm6150_adc ADC5_AMUX_THM3_100K_PU>,
+		      <&pm6150_adc ADC5_SBUx>,
+		      <&pm6150_adc ADC5_VPH_PWR>;
+	io-channel-names = "usb_in_voltage",
+			   "usb_in_current",
+			   "chg_temp",
+			   "die_temp",
+			   "conn_temp",
+			   "sbux_res",
+			   "vph_voltage";
+
+	qcom,battery-data = <&mtp_batterydata>;
+	qcom,auto-recharge-soc = <99>;
+	qcom,sw-jeita-enable;
+	qcom,suspend-input-on-debug-batt;
+	qcom,sec-charger-config = <1>;
+	qcom,chg-term-src = <1>;
+	qcom,chg-term-current-ma = <(-200)>;
+	qcom,disable-suspend-on-collapse;
+	dpdm-supply = <&usb_1_hsphy>;
+	qcom,charger-temp-max = <800>;
+	qcom,smb-temp-max = <800>;
+	qcom,fcc-step-delay-ms = <100>;
+	qcom,fcc-step-size-ua = <100000>;
+	qcom,disable-sw-thermal-regulation;
+	qcom,disable-fcc-restriction;
+	qcom,smb-internal-pull-kohm = <0>;
 };
 
 
@@ -312,8 +357,12 @@ smb1396: qcom,smb1396@34 {
 	#size-cells = <0>;
 	interrupt-controller;
 	#interrupt-cells = <3>;
+	interrupt-parent = <&spmi_bus>;
+	interrupts = <0 194 0 IRQ_TYPE_LEVEL_LOW>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&smb_stat_default>;
 	qcom,periph-map = <0x6 0x26 0x27>;
-	status = "disabled";
+	status = "okay";
 
 	smb1396_revid: qcom,revid {
 		compatible = "qcom,qpnp-revid";
@@ -325,6 +374,7 @@ smb1396: qcom,smb1396@34 {
 		qcom,pmic-revid = <&smb1396_revid>;
 		io-channels = <&pm6150_adc ADC5_DIE_TEMP>;
 		io-channel-names = "die_temp";
+		interrupt-parent = <&smb1396>;
 		interrupts = <0x26 0x1 IRQ_TYPE_EDGE_RISING>,
 			     <0x26 0x3 IRQ_TYPE_EDGE_RISING>,
 			     <0x26 0x5 IRQ_TYPE_EDGE_RISING>,
@@ -339,7 +389,8 @@ smb1396: qcom,smb1396@34 {
 				  "div2-ilim",
 				  "div2-win-uv",
 				  "div2-win-ov";
-		status = "disabled";
+		qcom,max-cutoff-soc = <90>;
+		status = "okay";
 	};
 };
 
