@@ -987,4 +987,30 @@
 		status = "ok";
 	};
 
+	/*
+	 * ABL LibUfdt compatibility placeholders: the stock dtbo overlay
+	 * references these labels (fragments 27/36/70/80). Disabled nodes
+	 * without compatible strings so the stock overlay can resolve its
+	 * fixups without binding any driver for absent/unused hardware.
+	 */
+	qupv3_se0_i2c: i2c@880000 {
+		reg = <0x880000 0x4000>;
+		status = "disabled";
+	};
+
+	qupv3_se7_i2c: i2c@a84000 {
+		reg = <0xa84000 0x4000>;
+		status = "disabled";
+	};
+
+	qupv3_se10_spi: spi@a90000 {
+		reg = <0xa90000 0x4000>;
+		status = "disabled";
+	};
+
+	sdhc_1: sdhci@7c4000 {
+		reg = <0x7c4000 0x1000>, <0x7c5000 0x1000>;
+		status = "disabled";
+	};
+
 };
