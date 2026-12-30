@@ -302,7 +302,7 @@ config GENERIC_CALIBRATE_DELAY
 
 config ZONE_DMA
 	bool "Support DMA zone" if EXPERT
-	default y
+	default n
 
 config ZONE_DMA32
 	bool "Support DMA32 zone" if EXPERT
@@ -1410,7 +1410,7 @@ config FORCE_MAX_ZONEORDER
 
 config UNMAP_KERNEL_AT_EL0
 	bool "Unmap kernel when running in userspace (aka \"KAISER\")" if EXPERT
-	default y
+	default n
 	help
 	  Speculation attacks against some high-performance processors can
 	  be used to bypass MMU permission checks and leak kernel data to

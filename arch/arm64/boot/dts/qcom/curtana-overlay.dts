@@ -23,6 +23,22 @@
 
 		__overlay__ {
 			status = "okay";
+
+			/*
+			 * Anchor reference to an existing base-DTB label.
+			 *
+			 * ABL's ufdt overlay engine hard-fails the whole
+			 * overlay when the overlay FDT has no /__fixups__
+			 * node ("Bad overlay_fixups in
+			 * ufdt_overlay_do_fixups" -> EFI_NOT_FOUND ->
+			 * fastboot, kernel never entered). dtc only emits
+			 * /__fixups__ when the overlay references an
+			 * external label, so reference &soc (always present
+			 * in curtana.dtb __symbols__). The property itself
+			 * is inert: an unknown root property the kernel
+			 * ignores.
+			 */
+			qcom,abl-anchor = <&soc>;
 		};
 	};
 };
