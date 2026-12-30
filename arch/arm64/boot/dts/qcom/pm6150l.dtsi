@@ -12,7 +12,7 @@
 		#address-cells = <1>;
 		#size-cells = <0>;
 
-		pm6150l_gpio: gpios@c000 {
+		pm6150l_gpios: pm6150l_gpio: gpios@c000 {
 			compatible = "qcom,pm6150l-gpio", "qcom,spmi-gpio";
 			reg = <0xc000>;
 			gpio-controller;
@@ -27,6 +27,18 @@
 				input-enable;
 				bias-pull-up;
 				power-source = <0>;
+			};
+
+			/* Stock dtbo overlay fixup target (fragment@15 pinctrl-0). */
+			disp_pins {
+				disp_pins_default: disp_pins_default {
+					pins = "gpio3";
+					function = "func1";
+					qcom,drive-strength = <2>;
+					power-source = <0>;
+					bias-disable;
+					output-low;
+				};
 			};
 		};
 
@@ -262,6 +274,12 @@
 				regulator-min-microvolt = <4700000>;
 				regulator-max-microvolt = <6275000>;
 			};
+		};
+
+		/* ABL LibUfdt compatibility: stock dtbo toggles status on this
+		 * (fragments 30/72); disabled here, no compatible, inert. */
+		pm6150a_amoled: qcom,amoled {
+			status = "disabled";
 		};
 	};
 };

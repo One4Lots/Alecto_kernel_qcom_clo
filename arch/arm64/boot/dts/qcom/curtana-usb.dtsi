@@ -16,7 +16,7 @@
 #include <dt-bindings/interrupt-controller/arm-gic.h>
 
 &soc {
-	usb_1_hsphy: phy@88e3000 {
+	qusb_phy0: usb_1_hsphy: phy@88e3000 {
 		compatible = "qcom,curtana-qusb2-phy", "qcom,qusb2-v2-phy";
 		reg = <0x088e3000 0x400>;
 		#phy-cells = <0>;
@@ -66,7 +66,7 @@
 		};
 	};
 
-	usb_1: usb@a6f8800 {
+	usb0: usb_1: usb@a6f8800 {
 		compatible = "qcom,dwc3";
 		reg = <0x0a6f8800 0x400>;
 		extcon = <&pm6150_pdphy>;
@@ -119,5 +119,11 @@
 			maximum-speed = "high-speed";
 			dr_mode = "otg";
 		};
+	};
+
+	/* ABL LibUfdt compatibility placeholder (stock dtbo references it). */
+	usb_qmp_dp_phy: ssphy@88e8000 {
+		reg = <0x88e8000 0x3000>;
+		status = "disabled";
 	};
 };
