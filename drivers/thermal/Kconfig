@@ -137,6 +137,12 @@ config THERMAL_GOV_STEP_WISE
 	  Enable this to manage platform thermals using a simple linear
 	  governor.
 
+config THERMAL_GOV_LOW_LIMITS
+	bool "Low limits mitigation governor"
+	help
+	  Enable this to manage platform limits using low limits
+	  governor. If in doubt, say N.
+
 config THERMAL_GOV_BANG_BANG
 	bool "Bang Bang thermal governor"
 	default n

@@ -69,6 +69,7 @@
 	usb_1: usb@a6f8800 {
 		compatible = "qcom,dwc3";
 		reg = <0x0a6f8800 0x400>;
+		extcon = <&pm6150_pdphy>;
 		#address-cells = <2>;
 		#size-cells = <2>;
 		ranges = <0x00000000 0x00000000 0x00000000 0xffffffff 0xffffffff>;
@@ -115,7 +116,7 @@
 			phy-names = "usb2-phy", "usb3-phy";
 
 			tx-fifo-resize;
-			maximum-speed = "super-speed";
+			maximum-speed = "high-speed";
 			dr_mode = "otg";
 		};
 	};

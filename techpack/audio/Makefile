@@ -4,6 +4,15 @@ LEGACY_PATH=$(PWD)/../../../vendor/qcom/opensource/audio-kernel
 else
 LEGACY_PATH=$(PWD)/../vendor/qcom/opensource/audio-kernel/legacy
 endif
+# This tree ships the audio techpack in-tree (no vendor/ drop): fall
+# back to this directory so the legacy config/headers resolve.
+ifeq ($(wildcard $(LEGACY_PATH)/config/konaauto.conf),)
+LEGACY_PATH := $(CURDIR)
+endif
+# Curtana (SM720G/atoll) uses the kona-family audio configuration.
+ifeq ($(CONFIG_ARCH_QCOM_CURTANA),y)
+CONFIG_ARCH_KONA := y
+endif
 ifneq ($(CONFIG_ARCH_QTI_VM), y)
 ifeq ($(CONFIG_QTI_QUIN_GVM), y)
 include $(LEGACY_PATH)/config/gvmauto.conf
