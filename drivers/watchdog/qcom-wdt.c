@@ -276,6 +276,18 @@ static int qcom_wdt_probe(struct platform_device *pdev)
 		wdt->wdd.bootstatus = WDIOF_CARDRESET;
 
 	/*
+	 * QCOM bootloaders (XBL/ABL) leave the APSS watchdog enabled
+	 * while handing over to the kernel. The stock 4.14
+	 * msm-watchdog driver disarmed it in probe; this driver never
+	 * stops or pets it until userspace opens the device, so a
+	 * firmware-armed bark timer would reset the machine a few
+	 * seconds into boot. Explicitly disable the hardware watchdog
+	 * when it is not being started here; the watchdog core will
+	 * re-enable it on open.
+	 */
+	qcom_wdt_stop(&wdt->wdd);
+
+	/*
 	 * If 'timeout-sec' unspecified in devicetree, assume a 30 second
 	 * default, unless the max timeout is less than 30 seconds, then use
 	 * the max instead.
