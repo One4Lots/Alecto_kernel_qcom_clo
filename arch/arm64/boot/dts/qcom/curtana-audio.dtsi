@@ -937,6 +937,24 @@
 	};
 };
 
+&qupv3_se4_i2c {
+	tas2562@4c {
+		#sound-dai-cells = <0>;
+		compatible = "ti,tas2562";
+		reg = <0x4c>;
+		ti,left-channel = <0x4c>;
+		ti,channels = <1>;
+		ti,asi-format = <0>;
+		ti,reset-gpio = <&tlmm 51 0>;
+		ti,irq-gpio = <&tlmm 33 0>;
+		ti,left-slot = <0>;
+		ti,right-slot = <1>;
+		ti,imon-slot-no = <0>;
+		ti,vmon-slot-no = <2>;
+		status = "ok";
+	};
+};
+
 &q6core {
 	lpi_tlmm: lpi_pinctrl@627C0000 {
 		compatible = "qcom,lpi-pinctrl";
