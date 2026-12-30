@@ -903,7 +903,7 @@
 		"VA SWR_MIC2", "DMIC3_OUTPUT",
 		"VA SWR_MIC3", "DMIC4_OUTPUT",
 		"VA SWR_MIC4", "DMIC5_OUTPUT",
-		"VA SWR_MIC5", "DMIC6_OUTPUT",
+		"VA SWR_MIC5", "DMIC6_OUTPUT";
 };
 
 &bolero {
@@ -972,24 +972,6 @@
 &qupv3_se9_i2c {
 	qcom,clk-freq-out = <100000>;
 
-	tas2562@4c {
-		#sound-dai-cells = <0>;
-		compatible = "ti,tas2562";
-		reg = <0x4c>;
-		ti,left-channel = <0x4c>;
-		ti,channels = <1>;
-		ti,asi-format = <0>;
-		ti,reset-gpio = <&tlmm 51 0>;
-		ti,irq-gpio = <&tlmm 33 0>;
-		ti,left-slot = <0>;
-		ti,right-slot = <1>;
-		ti,imon-slot-no = <0>;
-		ti,vmon-slot-no = <2>;
-		status = "ok";
-	};
-};
-
-&qupv3_se4_i2c {
 	tas2562@4c {
 		#sound-dai-cells = <0>;
 		compatible = "ti,tas2562";
