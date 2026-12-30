@@ -392,9 +392,9 @@
 		gpio-no-mux = <0>;
 		pinctrl-names = "cam_default", "cam_suspend";
 		pinctrl-0 = <&cam_sensor_mclk2_active
-				&cam_sensor_rear2_active>;
+				&cam_sensor_rear4_active>;
 		pinctrl-1 = <&cam_sensor_mclk2_suspend
-				&cam_sensor_rear2_suspend>;
+				&cam_sensor_rear4_suspend>;
 		gpios = <&tlmm 15 0>,
 			<&tlmm 24 0>;
 		gpio-reset = <1>;
