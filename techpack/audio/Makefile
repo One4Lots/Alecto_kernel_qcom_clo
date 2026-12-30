@@ -121,10 +121,13 @@ ifeq ($(CONFIG_ARCH_SM6150), y)
 LINUXINCLUDE    += \
                 -include $(LEGACY_PATH)/config/sm6150autoconf.h
 endif
-obj-y += soc/
-obj-y += dsp/
-obj-y += ipc/
-obj-y += asoc/
+# Curtana bring-up size diet: only build the audio techpack when
+# ASoC is enabled (currently off in curtana_defconfig, see the
+# size-diet commits). Re-enable by setting CONFIG_SND_SOC=y.
+obj-$(CONFIG_SND_SOC) += soc/
+obj-$(CONFIG_SND_SOC) += dsp/
+obj-$(CONFIG_SND_SOC) += ipc/
+obj-$(CONFIG_SND_SOC) += asoc/
 
 M=$(PWD)
 AUDIO_ROOT=$(KERNEL_SRC)/$(M)
