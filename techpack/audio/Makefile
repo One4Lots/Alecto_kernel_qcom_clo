@@ -5,9 +5,30 @@ else
 LEGACY_PATH=$(PWD)/../vendor/qcom/opensource/audio-kernel/legacy
 endif
 # This tree ships the audio techpack in-tree (no vendor/ drop): fall
-# back to this directory so the legacy config/headers resolve.
+# back to the in-tree copy so the legacy config/headers resolve.
+# Do not fall back to $(CURDIR) alone: in an O= build CURDIR is the
+# objtree, so 'include $(LEGACY_PATH)/config/konaauto.conf' pointed
+# at a nonexistent file under the objtree and GNU make tried to
+# remake it via the '%:' rule at the bottom of this file, failing
+# with a bogus recursive 'make -C  M=... <objtree>/config/...' call.
+# $(abs_srctree) is exported by kbuild's top Makefile and always
+# names the real source tree; $(srctree) is its relative form; keep
+# the $(CURDIR) fallback only for standalone builds run from inside
+# this directory.
 ifeq ($(wildcard $(LEGACY_PATH)/config/konaauto.conf),)
+ifneq ($(wildcard $(abs_srctree)/techpack/audio/config/konaauto.conf),)
+LEGACY_PATH := $(abs_srctree)/techpack/audio
+endif
+endif
+ifeq ($(wildcard $(LEGACY_PATH)/config/konaauto.conf),)
+ifneq ($(wildcard $(srctree)/techpack/audio/config/konaauto.conf),)
+LEGACY_PATH := $(srctree)/techpack/audio
+endif
+endif
+ifeq ($(wildcard $(LEGACY_PATH)/config/konaauto.conf),)
+ifneq ($(wildcard $(CURDIR)/config/konaauto.conf),)
 LEGACY_PATH := $(CURDIR)
+endif
 endif
 # Curtana (SM720G/atoll) uses the kona-family audio configuration.
 ifeq ($(CONFIG_ARCH_QCOM_CURTANA),y)
