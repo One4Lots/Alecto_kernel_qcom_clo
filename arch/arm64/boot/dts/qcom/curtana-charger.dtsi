@@ -451,6 +451,5 @@ smb1398: qcom,smb1398@36 {
 #include "qg-batterydata-unknown_5020mAh.dtsi"
 #include "batterydata-J6B-nvt-5020mah.dtsi"
 #include "batterydata-J6B-sunwoda-5020mah.dtsi"
-#include "qg-batterydata-alium_860_89032_0000_3600mAh.dtsi"
 	};
 };
