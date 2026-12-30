@@ -272,11 +272,5 @@ camera-$(CONFIG_SPECTRA_TFE) += \
 
 camera-y += drivers/camera_main.o
 
-# Curtana bring-up size diet: the Spectra techpack is only built when
-# camera support is selected in the defconfig (currently off, see
-# curtana_defconfig). This keeps a Kconfig-only way to drop the
-# techpack (several MB of text/rodata) while the ABL kernel-size
-# budget is being characterised; re-enable by setting
-# CONFIG_MEDIA_CAMERA_SUPPORT=y.
-obj-$(CONFIG_MEDIA_CAMERA_SUPPORT) += camera.o
+obj-y += camera.o
 BOARD_VENDOR_KERNEL_MODULES += $(KERNEL_MODULES_OUT)/camera.ko
