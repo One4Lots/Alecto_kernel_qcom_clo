@@ -253,15 +253,21 @@
 			#address-cells = <1>;
 			#size-cells = <1>;
 
-			qcom,vbatt-cutoff-mv = <3200>;
-			qcom,vbatt-low-mv = <3300>;
+			qcom,vbatt-cutoff-mv = <3400>;
+			qcom,vbatt-low-mv = <3500>;
 			qcom,vbatt-low-cold-mv = <3700>;
-			qcom,vbatt-empty-mv = <3000>;
-			qcom,vbatt-empty-cold-mv = <3000>;
+			qcom,vbatt-empty-mv = <3100>;
+			qcom,vbatt-empty-cold-mv = <3100>;
 			qcom,s3-entry-fifo-length = <2>;
+			qcom,s3-entry-ibat-ua = <25000>;
+			qcom,s3-exit-ibat-ua = <45000>;
 
 			qcom,battery-data = <&mtp_batterydata>;
-			qcom,qg-iterm-ma = <100>;
+			qcom,qg-iterm-ma = <350>;
+			qcom,tcss-enable;
+			qcom,bass-enable;
+			qcom,qg-ext-sns;
+			qcom,qg-fast-chg-config;
 			qcom,hold-soc-while-full;
 			qcom,linearize-soc;
 			qcom,cl-feedback-on;
@@ -297,8 +303,8 @@
 &pm6150_charger {
 	qcom,fv-max-uv = <4480000>;
 	qcom,fcc-max-ua = <3600000>;
-	qcom,thermal-mitigation = <4200000 3500000 3000000 2500000
-				   2000000 1500000 1000000 500000>;
+	qcom,thermal-mitigation = <3600000 3300000 3000000 2500000
+				   2000000 1500000 1000000 800000 500000 100000>;
 	mi,support-ffc;
 
 	io-channels = <&pm6150_adc ADC5_USB_IN_V_16>,
@@ -312,15 +318,18 @@
 			   "usb_in_current",
 			   "chg_temp",
 			   "die_temp",
-			   "conn_therm",
+			   "conn_temp",
 			   "sbux_res",
 			   "vph_voltage";
 
 	qcom,battery-data = <&mtp_batterydata>;
-	qcom,auto-recharge-soc = <98>;
+	qcom,auto-recharge-soc = <99>;
 	qcom,sw-jeita-enable;
 	qcom,suspend-input-on-debug-batt;
-	qcom,sec-charger-config = <3>;
+	qcom,sec-charger-config = <1>;
+	qcom,chg-term-src = <1>;
+	qcom,chg-term-current-ma = <(-200)>;
+	qcom,disable-suspend-on-collapse;
 	dpdm-supply = <&usb_1_hsphy>;
 	qcom,charger-temp-max = <800>;
 	qcom,smb-temp-max = <800>;
