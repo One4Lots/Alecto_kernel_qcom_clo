@@ -1235,6 +1235,8 @@ static int __init qcom_geni_serial_earlycon_setup(struct earlycon_device *dev,
 }
 OF_EARLYCON_DECLARE(qcom_geni, "qcom,geni-debug-uart",
 				qcom_geni_serial_earlycon_setup);
+OF_EARLYCON_DECLARE(qcom_geni_uart, "qcom,geni-uart",
+				qcom_geni_serial_earlycon_setup);
 
 static int __init console_register(struct uart_driver *drv)
 {
