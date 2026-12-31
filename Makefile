@@ -435,6 +435,22 @@ HOST_LFS_CFLAGS := $(shell getconf LFS_CFLAGS 2>/dev/null)
 HOST_LFS_LDFLAGS := $(shell getconf LFS_LDFLAGS 2>/dev/null)
 HOST_LFS_LIBS := $(shell getconf LFS_LIBS 2>/dev/null)
 
+# This tree is built with LLVM by default: clang, integrated
+# assembler (LLVM_IAS) and the LLVM binutils (ld.lld, llvm-nm,
+# llvm-ar, ...), which also enables ThinLTO/CFI via Kconfig.
+# Pass LLVM=0 to fall back to the GNU toolchain
+# ($(CROSS_COMPILE)gcc/ld). LLVM/LLVM_IAS are exported so
+# Kconfig's HAS_LTO_CLANG probes ($(LLVM)/$(LLVM_IAS)) see them.
+ifeq ($(LLVM),0)
+override LLVM :=
+else
+LLVM ?= 1
+endif
+ifeq ($(LLVM),1)
+LLVM_IAS ?= 1
+endif
+export LLVM LLVM_IAS
+
 ifneq ($(LLVM),)
 HOSTCC	= clang
 HOSTCXX	= clang++
