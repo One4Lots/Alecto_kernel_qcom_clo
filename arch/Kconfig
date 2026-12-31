@@ -668,8 +668,8 @@ config HAS_LTO_CLANG
 	  LTO.
 
 choice
-	prompt "Link Time Optimization (LTO)"
-	default LTO_NONE
+	prompt "Link Time Optimization (LTO) (EXPERIMENTAL)"
+	default LTO_CLANG_THIN
 	help
 	  This option enables Link Time Optimization (LTO), which allows the
 	  compiler to optimize binaries globally.

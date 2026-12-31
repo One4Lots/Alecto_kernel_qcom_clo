@@ -976,8 +976,9 @@ endif
 
 ifdef CONFIG_LTO_CLANG
 ifdef CONFIG_LTO_CLANG_THIN
-CC_FLAGS_LTO	:= -flto=thin -fsplit-lto-unit
-KBUILD_LDFLAGS	+= --thinlto-cache-dir=$(extmod-prefix).thinlto-cache
+CC_FLAGS_LTO	:= -flto=thin -fsplit-lto-unit -funified-lto
+KBUILD_LDFLAGS	+= --thinlto-jobs=$(shell nproc 2>/dev/null || echo 8)
+KBUILD_LDFLAGS	+= --thinlto-cache-dir=$(abspath $(objtree))/.thinlto-cache
 else
 CC_FLAGS_LTO	:= -flto
 endif
@@ -988,9 +989,10 @@ CC_FLAGS_LTO	+= -fvisibility=hidden
 else
 CC_FLAGS_LTO	+= -fvisibility=default
 endif
+CC_FLAGS_LTO	+= $(call cc-option,-fsplit-machine-functions)
 
 # Limit inlining across translation units to reduce binary size
-KBUILD_LDFLAGS += -mllvm -import-instr-limit=5
+KBUILD_LDFLAGS += $(call cc-option,-mllvm -import-instr-limit=10)
 endif
 
 ifdef CONFIG_LTO
