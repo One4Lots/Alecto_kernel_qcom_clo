@@ -1001,6 +1001,18 @@ config SERIAL_QCOM_GENI
 	    hardware.
 	    The driver supports console and High speed UART functions.
 
+config SERIAL_QCOM_GENI_CONSOLE
+	bool "Support for console on QCOM GENI serial port"
+	depends on SERIAL_QCOM_GENI=y
+	select SERIAL_CORE_CONSOLE
+	select SERIAL_EARLYCON
+	help
+	  If you say Y here, it enables support for using the QCOM GENI
+	  UART as the system console (ttyMSM). The driver code for this
+	  has always been present in qcom_geni_serial.c, gated on this
+	  symbol; without it the console port falls back to a stub and
+	  console=ttyMSM0 has no driver behind it.
+
 config SERIAL_MSM_GENI_CONSOLE
 	tristate "MSM on-chip GENI HW based console support"
 	depends on SERIAL_MSM_GENI
