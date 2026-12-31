@@ -86,12 +86,14 @@ __qdf_zalloc_atomic(const size_t size, const char *func, const uint16_t line)
 	return ptr;
 }
 
-static void __qdf_free(const void *ptr)
+#undef __qdf_free
+static __attribute__((unused)) void __qdf_free(const void *ptr)
 {
 	qdf_mem_kmalloc_dec(__qdf_alloc_size(ptr));
 
-	__qdf_free(ptr);
+	kfree(ptr);
 }
+#define __qdf_free(ptr) kfree(ptr)
 
 static qdf_ht_declare(__qdf_talloc_meta_ht, QDF_TALLOC_HT_BITS);
 static qdf_spinlock_t __qdf_talloc_meta_lock;
